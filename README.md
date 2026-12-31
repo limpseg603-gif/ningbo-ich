@@ -39,3 +39,7 @@ web-react/
 miniprogram/      微信小程序源码
 vision/           轻量展示页
 ```
+
+## License
+
+[MIT](LICENSE) © 2026 沈屹涵
