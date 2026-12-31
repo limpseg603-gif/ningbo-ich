@@ -1,0 +1,104 @@
+<view class="page">
+    <view class="empty" wx:if="{{loading}}">正在读取云端内容…</view>
+    <view class="empty" wx:elif="{{errorMsg}}">
+        <text>{{errorMsg}}</text>
+        <text class="retry" bindtap="onRetry">重新加载</text>
+    </view>
+
+    <block wx:elif="{{item}}">
+        <!-- 上图：满幅器物位（实拍 / 建模未到位时用线描占位） -->
+        <view class="art" style="background: {{item.grad}}">
+            <view class="art-glow"></view>
+            <text class="art-mark serif">{{item.mark}}</text>
+            <text class="ph">线描示意 · 高清实拍与三维模型待替换</text>
+            <view class="art-fade"></view>
+        </view>
+
+        <!-- 下文：图录解说 -->
+        <view class="head">
+            <view class="head-kicker">
+                <text class="craft">{{craftName}}</text>
+                <text class="dot">·</text>
+                <text class="tag">{{item.tag}}</text>
+            </view>
+            <text class="name serif">{{item.name}}</text>
+            <view class="meta">
+                <text>{{item.era}}</text>
+                <text class="sep">/</text>
+                <text>{{item.place}}</text>
+                <text class="sep">/</text>
+                <text class="gold">{{item.note}}</text>
+            </view>
+        </view>
+
+        <text class="lead">{{item.description}}</text>
+
+        <view class="facts">
+            <view class="fact">
+                <text class="fact-k">年代</text>
+                <text class="fact-v">{{item.era}}</text>
+            </view>
+            <view class="fact">
+                <text class="fact-k">地域</text>
+                <text class="fact-v">{{item.place}}</text>
+            </view>
+            <view class="fact">
+                <text class="fact-k">核心标签</text>
+                <text class="fact-v">{{item.tag}}</text>
+            </view>
+            <view class="fact">
+                <text class="fact-k">图录编号</text>
+                <text class="fact-v">{{i < 10 ? '0' : ''}}{{i}} / {{total < 10 ? '0' : ''}}{{total}}</text>
+            </view>
+        </view>
+
+        <!-- 预留：相关视频 -->
+        <view class="sec">
+            <view class="sec-head">
+                <text class="sec-kicker">相关视频</text>
+                <text class="sec-en">VIDEO</text>
+            </view>
+            <view class="slot" bindtap="onAudio">
+                <view class="slot-ico">▶</view>
+                <text class="slot-txt">{{videoTip}}</text>
+            </view>
+        </view>
+
+        <!-- 预留：声音档案 -->
+        <view class="sec">
+            <view class="sec-head">
+                <text class="sec-kicker">声音档案</text>
+                <text class="sec-en">AUDIO</text>
+            </view>
+            <view class="slot" bindtap="onAudio">
+                <view class="slot-ico">♪</view>
+                <text class="slot-txt">{{audioTip}}</text>
+            </view>
+        </view>
+
+        <!-- 同类珍品 -->
+        <view class="sec" wx:if="{{siblings.length}}">
+            <view class="sec-head">
+                <text class="sec-kicker">同类珍品</text>
+                <text class="sec-en">RELATED</text>
+            </view>
+            <view class="rel-list">
+                <navigator
+                    class="rel"
+                    wx:for="{{siblings}}"
+                    wx:key="name"
+                    url="/pages/detail/detail?i={{item.idx}}"
+                >
+                    <view class="rel-band" style="background: {{item.grad}}"></view>
+                    <view class="rel-body">
+                        <text class="rel-name serif">{{item.name}}</text>
+                        <text class="rel-meta">{{item.era}} · {{item.place}}</text>
+                    </view>
+                    <text class="rel-arrow">→</text>
+                </navigator>
+            </view>
+        </view>
+
+        <text class="foot-note">器形图为矢量示意，用于结构与纹样辨识；高清实拍与三维模型到位后替换，不改变本页结构。</text>
+    </block>
+</view>

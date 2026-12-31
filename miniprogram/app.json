@@ -1,0 +1,31 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/treasure/treasure",
+    "pages/detail/detail",
+    "pages/map/map",
+    "pages/route/route"
+  ],
+  "window": {
+    "navigationBarTitleText": "宁波国家级非遗",
+    "navigationBarBackgroundColor": "#0B120F",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#0B120F",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#78837C",
+    "selectedColor": "#C9A961",
+    "backgroundColor": "#0B120F",
+    "borderStyle": "black",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "首页" },
+      { "pagePath": "pages/treasure/treasure", "text": "珍品" },
+      { "pagePath": "pages/map/map", "text": "地图" },
+      { "pagePath": "pages/route/route", "text": "路线" }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

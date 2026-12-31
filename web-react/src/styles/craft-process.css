@@ -1,0 +1,96 @@
+/* 五大技艺 · 工艺流程演示
+   与 craft-explode.css（万工轿拆解）共用 .ce-* 版式，
+   这里只补流程演示独有的部分：舞台比例、底部工序进度条。 */
+
+.cp-stage {
+  min-height: 460px;
+  padding-bottom: 62px;
+}
+
+.cp-svg {
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  overflow: visible;
+}
+
+/* 工序进度条：编号 / 进度 / 当前工序名 / 播放状态 */
+.cp-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  padding: 0 18px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: rgba(226, 216, 190, 0.66);
+  background: linear-gradient(0deg, rgba(8, 12, 10, 0.96), rgba(8, 12, 10, 0.62) 70%, transparent);
+  pointer-events: none;
+}
+.cp-rail-no {
+  font-family: var(--dt-serif, "Songti SC", serif);
+  font-size: 15px;
+  letter-spacing: 1px;
+  color: var(--dt-gold, #C9A961);
+}
+.cp-rail-no i {
+  font-style: normal;
+  font-size: 11px;
+  opacity: 0.45;
+  margin-left: 2px;
+}
+.cp-rail-bar {
+  display: block;
+  position: relative;
+  flex: 1;
+  height: 1px;
+  background: rgba(226, 216, 190, 0.14);
+}
+.cp-rail-bar span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  background: var(--dt-gold, #C9A961);
+  box-shadow: 0 0 8px rgba(201, 169, 97, 0.45);
+  transition: width 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cp-rail-name {
+  color: #E4D8BC;
+  letter-spacing: 3px;
+}
+.cp-rail-auto {
+  font-size: 10px;
+  letter-spacing: 1px;
+  opacity: 0.5;
+}
+
+/* 工序目录用两位数字编号，序号框略收一点，五行刚好落在一屏 */
+.cp-list .ce-item { padding: 9px 12px; }
+.cp-list .ce-item-no { border-radius: 6px; font-size: 11px; letter-spacing: 0.5px; }
+
+@media (max-width: 820px) {
+  .cp-stage { min-height: 340px; padding-bottom: 54px; }
+  .cp-svg { max-width: 300px; }
+  .cp-rail { padding: 0 14px; gap: 9px; font-size: 10px; }
+  .cp-rail-name { letter-spacing: 1px; }
+}
+
+/* 图形内注记：与页面同一套宋体，避免 SVG 里落成黑体 */
+.cp-svg text {
+  font-family: var(--song, "Songti SC", serif);
+}
+
+/* 「看完整长卷」：跳到该技艺的独立长卷页 */
+.ce-head-actions .ce-to-page {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+}
+.ce-head-actions .ce-to-page svg { opacity: 0.7; }

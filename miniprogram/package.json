@@ -1,0 +1,9 @@
+{
+  "name": "ningbo-feiyi-miniprogram",
+  "version": "1.0.0",
+  "private": true,
+  "description": "宁波国家级非遗云游浙东文脉小程序",
+  "dependencies": {
+    "@tencent-ai/workbuddy-cloud-sdk": "^0.1.4-dev.71e5d1e.202611161655"
+  }
+}

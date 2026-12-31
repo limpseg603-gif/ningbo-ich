@@ -1,0 +1,524 @@
+/* 内页深色主题：在 app.css + pages.css 之后引入，与首页 / 详情页同一套语言
+   原则：优先覆盖 token，其次只覆盖硬编码的浅色值，不改结构与布局 */
+
+:root {
+  --paper: #0B120F;
+  --paper-2: #101915;
+  --paper-3: #16221C;
+  --ink: #F2EEE3;
+  --ink-2: #B7C1B8;
+  --ink-3: #7F8B83;
+  --glaze-900: #060A08;
+  --glaze-800: #233A31;
+  --glaze-700: #2C4A3E;
+  --glaze-600: #6E9683;
+  --glaze-500: #88AE9C;
+  --jade: #AEC6BA;
+  --gold: #C9A961;
+  --gold-bright: #DCBB72;
+  --gold-soft: #8A6E38;
+  --gold-ink: #C9A961;
+  --cinnabar: #C05A46;
+  --cinnabar-2: #9E4535;
+  --line: rgba(226, 216, 190, 0.14);
+  --line-2: rgba(226, 216, 190, 0.26);
+  --sh-1: 0 18px 46px rgba(0, 0, 0, 0.45);
+  --sh-2: 0 30px 70px rgba(0, 0, 0, 0.62);
+}
+
+/* 页面底：交给 atmosphere.css 的固定环境光层，这里只兜底色。
+   旧的单层顶部光晕已移除——它只覆盖首屏，滚过之后就是死黑。 */
+body {
+  background-color: var(--paper);
+}
+
+/* 导航：由米白玻璃改为深色玻璃 */
+header {
+  background: rgba(16, 24, 20, 0.42);
+  backdrop-filter: blur(26px) saturate(1.5) brightness(1.04);
+  -webkit-backdrop-filter: blur(26px) saturate(1.5) brightness(1.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.03),
+    0 14px 40px rgba(0, 0, 0, 0.32);
+}
+header.scrolled {
+  border-bottom-color: var(--line);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
+}
+.nav .links a:hover,
+.nav .links a.on { color: var(--gold); }
+.nav .cta {
+  color: var(--gold);
+  border-color: rgba(201, 169, 97, 0.55);
+}
+.nav .cta:hover {
+  background: rgba(201, 169, 97, 0.14);
+  color: var(--gold-bright);
+  border-color: var(--gold);
+}
+.burger:hover { background: rgba(255, 255, 255, 0.06); }
+
+/* 内页 hero：取消整条 1px 实线，改为两端渐隐的发丝线，避免横向断层 */
+.page-hero {
+  border-bottom-color: transparent;
+  background: transparent;
+}
+/* 不再画分界线：环境光本身已形成明暗过渡，加线反而像"切了一刀" */
+.page-hero::after { display: none; }
+.page-seal {
+  color: var(--gold);
+  opacity: 0.035;
+  /* 巨型水印在 hero 底被 overflow 硬切会出现一条"假分界"，让它提前化开 */
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.75) 55%, transparent 92%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.75) 55%, transparent 92%);
+}
+.page-hero .page-icon { color: var(--glaze-600); opacity: 0.15; }
+.page-hero .page-rule { background: linear-gradient(180deg, var(--gold), transparent); }
+.page-hero .crumb a:hover { color: var(--gold); }
+
+/* 分区底：交替区改为上下渐隐的极淡提亮，不用实线切边 */
+.sec.alt {
+  background: linear-gradient(180deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.022) 10%,
+    rgba(255, 255, 255, 0.022) 90%,
+    rgba(255, 255, 255, 0) 100%);
+  border-top: 0;
+  border-bottom: 0;
+}
+
+/* 技艺卡 */
+.craft-card {
+  background: rgba(255, 255, 255, 0.022);
+  border-color: var(--line);
+}
+.craft-card:hover { border-color: var(--line-2); }
+.craft-card .c-ico { border-color: var(--line-2); color: var(--glaze-500); }
+.craft-card .c-ico::before { background: rgba(201, 169, 97, 0.16); }
+.craft-card:hover .c-ico,
+a.craft-card:focus-visible .c-ico { color: var(--gold); border-color: rgba(201, 169, 97, 0.6); }
+.craft-card .c-go { border-top-color: rgba(255, 255, 255, 0.12); }
+.crafts-foot { border-top-color: rgba(255, 255, 255, 0.1); }
+
+/* 筛选条 */
+.filter-chip {
+  background: rgba(255, 255, 255, 0.025);
+  border-color: var(--line-2);
+}
+.filter-chip:hover { border-color: var(--gold); color: var(--gold); }
+.filter-chip.on {
+  background: var(--gold);
+  color: #0B100D;
+  border-color: var(--gold);
+  font-weight: 600;
+}
+
+/* 图录卡片 */
+.g-item {
+  background: rgba(255, 255, 255, 0.022);
+  border-color: var(--line);
+}
+.g-item:hover {
+  border-color: rgba(201, 169, 97, 0.42);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.55);
+}
+.g-body { border-top-color: var(--line); }
+.g-meta span { border-color: var(--line); }
+.g-meta .gold { color: var(--gold); border-color: rgba(201, 169, 97, 0.4); }
+
+/* 地图 */
+.map-canvas {
+  background: rgba(10, 17, 14, 0.5);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.4),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+    inset 0 2px 0 rgba(255, 255, 255, 0.34),
+    inset 0 0 24px -6px rgba(255, 255, 255, 0.08),
+    0 22px 54px rgba(0, 0, 0, 0.46),
+    0 3px 10px rgba(0, 0, 0, 0.28);
+}
+.map-pin .pin-label { fill: var(--ink-2); }
+.map-pin:hover .pin-label,
+.map-pin.on .pin-label { fill: var(--gold); }
+.map-scale, .map-compass { color: var(--ink-3); }
+
+.dp-card {
+  background: rgba(20, 30, 25, 0.62);
+  backdrop-filter: blur(14px) saturate(1.08);
+  -webkit-backdrop-filter: blur(14px) saturate(1.08);
+  border-color: rgba(226, 216, 190, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.dp-chips button {
+  background: rgba(255, 255, 255, 0.025);
+  border-color: var(--line-2);
+}
+.dp-chips button:hover { border-color: var(--gold); }
+.dp-chips button.on {
+  background: var(--gold);
+  color: #0B100D;
+  border-color: var(--gold);
+  font-weight: 600;
+}
+
+/* 路线卡 */
+.route-card {
+  background: rgba(255, 255, 255, 0.022);
+  border-color: var(--line);
+}
+.route-card:hover {
+  border-color: rgba(201, 169, 97, 0.42);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.55);
+}
+.route-card .meta { border-top-color: var(--line); }
+
+/* 时间轴 */
+.timeline-line { background: linear-gradient(180deg, var(--gold), var(--line)); }
+.tl-item::before { background: var(--paper); border-color: var(--gold); }
+.tl-tags span { border-color: var(--line); }
+
+/* 关联推荐：整幅分隔线两端渐隐，避免长直线把背景切成两块 */
+.related-sec {
+  border-top: 0;
+  position: relative;
+}
+.related-sec::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 4%, rgba(226, 216, 190, 0.12) 32%, rgba(226, 216, 190, 0.12) 68%, transparent 96%);
+  pointer-events: none;
+}
+.rel-card {
+  background: rgba(255, 255, 255, 0.022);
+  border-color: var(--line);
+}
+.rel-card:hover {
+  border-color: rgba(201, 169, 97, 0.55);
+  background: rgba(201, 169, 97, 0.06);
+}
+.rel-card .ico { border-color: var(--line-2); color: var(--glaze-500); }
+.rel-card .arrow { color: var(--gold); }
+.back-link:hover { color: var(--gold); }
+
+/* 返回顶部 */
+.to-top {
+  background: rgba(18, 27, 23, 0.92);
+  border-color: var(--line-2);
+  color: var(--gold);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+}
+.to-top:hover {
+  background: var(--gold);
+  color: #0B100D;
+  border-color: var(--gold);
+}
+
+/* 通用按钮：主按钮改金底深字，副按钮改描边 */
+.btn.primary {
+  color: #0B100D;
+  background: var(--gold);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45);
+}
+.btn.primary:hover { background: var(--gold-bright); }
+.btn.ghost { color: var(--ink-2); border-color: var(--line-2); }
+.btn.ghost:hover {
+  background: rgba(201, 169, 97, 0.1);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+/* 焦点可见性：深底上换金色描边 */
+:focus-visible { outline-color: var(--gold); }
+
+/* 珍品卡的器物底板渐变：深底上收掉饱和度，避免与整体撞色 */
+.g-visual { filter: saturate(0.55) brightness(0.66); }
+.g-visual::after {
+  background: radial-gradient(ellipse at 50% 46%, rgba(8, 12, 10, 0.18) 26%, rgba(8, 12, 10, 0.78) 100%);
+}
+.g-item:hover .g-visual { filter: saturate(0.72) brightness(0.76); }
+.g-item:hover .g-window { transform: scale(1.05); }
+
+/* 手机端：五大技艺由单列改双列，避免五张卡纵向拉得过长 */
+@media (max-width: 480px) {
+  .crafts { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .craft-card { padding: 18px 14px 16px; }
+  .craft-card .c-ico { width: 38px; height: 38px; margin-bottom: 12px; }
+  .craft-card .c-ico svg { width: 20px; height: 20px; }
+  .craft-card b { font-size: 15px; letter-spacing: 1px; }
+  .craft-card small { font-size: 10.5px; letter-spacing: 0.6px; margin-top: 4px; }
+  .craft-card .c-count { top: 12px; right: 12px; font-size: 10px; }
+}
+
+/* 移动端展开菜单：原样式是米白底，深色主题下会变成"浅底浅字"，整块看不见 */
+@media (max-width: 820px) {
+  header.open .links {
+    background: rgba(14, 21, 17, 0.9);
+    border-bottom-color: var(--line);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(22px) saturate(1.1);
+  }
+  header.open .links a {
+    color: var(--ink-2);
+    border-bottom-color: var(--line);
+  }
+  header.open .links a.on { color: var(--gold); }
+  .burger { color: var(--ink-2); }
+  .burger[aria-expanded="true"] { color: var(--gold); }
+}
+
+/* 内页锚点：为吸顶导航预留滚动偏移 */
+#gallery,
+[id^="district-"] {
+  scroll-margin-top: calc(var(--nav-h) + 20px);
+}
+
+/* 顶栏印章统一为金线（与首页一致），去掉朱红实底 */
+.logo .seal {
+  background: transparent;
+  border: 1px solid rgba(201, 169, 97, 0.62);
+  color: var(--gold);
+  box-shadow: none;
+}
+.logo .seal::after { display: none; }
+
+/* ============ 玻璃卡片统一材质 ============ */
+:root {
+  --glass-hi: linear-gradient(157deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.035) 24%, rgba(255, 255, 255, 0) 48%);
+  --glass-bg: rgba(27, 39, 33, 0.4);
+  --glass-bd: rgba(255, 255, 255, 0.14);
+  /* 背景是一层极平滑的渐变，18px 模糊几乎不产生可见差异（实测 max Δ16），
+     但每帧都要重新采样整块背景；改为无模糊的静态罩面，玻璃观感由高光/描边承担 */
+  --glass-blur: none;
+  --glass-sh: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.04), 0 22px 48px rgba(0, 0, 0, 0.4);
+  --glass-hi-hover: linear-gradient(157deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.05) 24%, rgba(255, 255, 255, 0) 48%);
+}
+
+/* 技艺卡、图录卡、路线卡、继续云游卡、聚光卡：同一套玻璃 */
+.craft-card,
+.g-item,
+.route-card,
+.rel-card,
+.spot-card {
+  background: var(--glass-hi), var(--glass-bg);
+  border-color: var(--glass-bd);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-sh);
+}
+
+.craft-card:hover,
+.rel-card:hover {
+  background: var(--glass-hi-hover), rgba(32, 46, 39, 0.46);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.g-item:hover,
+.route-card:hover {
+  background: var(--glass-hi-hover), rgba(32, 46, 39, 0.46);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 28px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* 可点击技艺卡的键盘焦点环 */
+a.craft-card:focus-visible {
+  box-shadow:
+    inset 0 0 0 1px rgba(201, 169, 97, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 24px 52px rgba(0, 0, 0, 0.4);
+}
+
+/* 筛选小胶囊也用玻璃 */
+.filter-chip,
+.dp-chips button {
+  background: var(--glass-hi), rgba(27, 39, 33, 0.38);
+  border-color: rgba(255, 255, 255, 0.13);
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.filter-chip:hover,
+.dp-chips button:hover { border-color: rgba(255, 255, 255, 0.26); }
+.filter-chip.on,
+.dp-chips button.on {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #0B100D;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 10px 26px rgba(201, 169, 97, 0.22);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* 地图点位卡与图例条 */
+.map-legend {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--glass-hi), rgba(27, 39, 33, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+}
+
+/* ============ 柔化：去掉 1px 实线，改半像素内描边 + 大圆角 ============ */
+.craft-card,
+.g-item,
+.route-card,
+.rel-card,
+.spot-card,
+.dp-card,
+.hv-none,
+.map-legend {
+  border-color: transparent;
+  border-radius: 20px;
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.03),
+    0 24px 52px rgba(0, 0, 0, 0.4);
+}
+
+.craft-card:hover,
+.g-item:hover,
+.route-card:hover,
+.rel-card:hover,
+.dp-card:hover {
+  border-color: transparent;
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 30px 62px rgba(0, 0, 0, 0.5);
+}
+
+a.craft-card:focus-visible {
+  box-shadow:
+    inset 0 0 0 1px rgba(201, 169, 97, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 24px 52px rgba(0, 0, 0, 0.4);
+}
+
+/* 筛选胶囊：只去掉硬边，保留胶囊形 */
+.filter-chip:not(.on),
+.dp-chips button:not(.on) {
+  border-color: transparent;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.filter-chip:not(.on):hover,
+.dp-chips button:not(.on):hover {
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* ============ 非遗地图 · 注记与辅助元素 ============ */
+/* 注记统一加描边底衬（paint-order: stroke），压在水面/山体/底图上都读得清；
+   全部横排正放，不再用 rotate 立排。 */
+.map-canvas .map-label {
+  paint-order: stroke;
+  stroke: rgba(8, 14, 11, 0.82);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.map-canvas .map-pin .pin-label {
+  font-size: 12.5px;
+  letter-spacing: 1.5px;
+  paint-order: stroke;
+  stroke: rgba(8, 14, 11, 0.78);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+/* 比例尺上移一行，让出底部的底图说明 */
+.map-canvas .map-scale {
+  bottom: 46px;
+  color: rgba(226, 216, 190, 0.62);
+  font-size: 10.5px;
+}
+.map-canvas .map-scale i {
+  width: 52px;
+  background: rgba(226, 216, 190, 0.5);
+}
+.map-canvas .map-compass {
+  top: 16px;
+  right: 16px;
+  opacity: 0.5;
+}
+
+/* ============ 五大技艺 · 工艺演示入口 ============ */
+.craft-demo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(226, 216, 190, 0.1);
+}
+.craft-demo-label {
+  font-size: 10.5px;
+  letter-spacing: 3px;
+  color: rgba(226, 216, 190, 0.45);
+}
+.craft-demo-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.craft-demo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  color: #D8D3C6;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: color 0.24s, box-shadow 0.24s, transform 0.2s;
+}
+.craft-demo-chip svg { opacity: 0.5; transition: transform 0.24s, opacity 0.24s; }
+.craft-demo-chip:hover {
+  color: var(--gold);
+  transform: translateY(-1px);
+  box-shadow: inset 0 0 0 0.5px rgba(201, 169, 97, 0.45), 0 8px 20px rgba(0, 0, 0, 0.32);
+}
+.craft-demo-chip:hover svg { opacity: 1; transform: translateX(2px); }
+.craft-demo-note {
+  margin-left: auto;
+  font-size: 10.5px;
+  letter-spacing: 1.5px;
+  color: rgba(226, 216, 190, 0.32);
+}
+
+@media (max-width: 760px) {
+  .craft-demo { gap: 10px; }
+  .craft-demo-note { margin-left: 0; width: 100%; }
+}
+
+/* ============ 站点头部「首页」按钮 ============ */
+/* 子页导航第一项做成描边胶囊，与后面的文字链接区分开，回首页有明确的落点。 */
+.nav .links a.nav-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  margin-right: 2px;
+  border: 1px solid rgba(226, 216, 190, 0.22);
+  border-radius: 999px;
+  letter-spacing: 2px;
+  transition: color 0.3s, border-color 0.3s, background 0.3s;
+}
+.nav .links a.nav-home::after { display: none; }
+.nav .links a.nav-home:hover {
+  border-color: rgba(201, 169, 97, 0.62);
+  background: rgba(201, 169, 97, 0.08);
+}
+.nav .links a.nav-home svg { opacity: 0.8; }
+@media (max-width: 900px) {
+  header.open .links a.nav-home { border: none; border-bottom: 1px dashed var(--line); border-radius: 0; padding: 13px 0; }
+}
+
+a.craft-demo-chip { text-decoration: none; }

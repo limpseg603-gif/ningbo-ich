@@ -1,0 +1,429 @@
+/* 非遗小灵：跟随 → 吸附 → 展开 */
+.sp-anchor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 140;
+  transition: transform 0.86s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.sp-anchor.dragging {
+  transition: width 0.2s, height 0.2s;
+}
+
+.sp-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 88%;
+}
+
+/* 形态切换：从屏幕里"跳出来"再落到位 */
+.sp-root.popping {
+  animation: sp-pop 0.78s cubic-bezier(0.2, 1.24, 0.34, 1) both;
+}
+@keyframes sp-pop {
+  0%   { transform: scale(var(--pop-from, 0.45)) translateY(22px) rotate(-1.8deg); opacity: 0; }
+  26%  { opacity: 1; }
+  56%  { transform: scale(1.09) translateY(-9px) rotate(0.9deg); }
+  76%  { transform: scale(0.975) translateY(2px) rotate(-0.35deg); }
+  100% { transform: scale(1) translateY(0) rotate(0); }
+}
+
+.sp-body {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.sp-root.dragging .sp-body { cursor: grabbing; }
+.sp-root.follow .sp-body { cursor: pointer; }
+.sp-root.dock .sp-body { cursor: pointer; }
+.sp-body:focus-visible {
+  outline: 1px solid #C9A961;
+  outline-offset: 6px;
+}
+
+/* 平时收在拱形画框里；问答时画框被撑开、人从里面出来 */
+.sp-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50% 50% 14px 14px / 42% 42% 14px 14px;
+  background: radial-gradient(ellipse at 50% 26%, #22362C 0%, #101A15 62%, #0A0F0D 100%);
+  transition:
+    border-radius 0.55s cubic-bezier(0.22, 1, 0.3, 1),
+    background-color 0.5s ease;
+}
+.sp-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: 1px solid rgba(201, 169, 97, 0.42);
+  border-radius: inherit;
+  pointer-events: none;
+  transition: border-color 0.3s;
+}
+.sp-root:hover .sp-frame::before { border-color: rgba(201, 169, 97, 0.72); }
+.sp-frame::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 20%;
+  z-index: 2;
+  background: linear-gradient(180deg, rgba(10, 15, 13, 0), rgba(10, 15, 13, 0.9));
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+/* 问答态：画框退场，人物完整站到页面中央 */
+.sp-root.open .sp-frame {
+  overflow: visible;
+  border-radius: 0;
+  background: transparent;
+}
+.sp-root.open .sp-frame::before {
+  animation: sp-border-burst 0.68s cubic-bezier(0.22, 1, 0.3, 1) both;
+}
+.sp-root.open .sp-frame::after { opacity: 0; }
+@keyframes sp-border-burst {
+  0% { opacity: 0.95; transform: scale(1); border-radius: 50% 50% 14px 14px / 42% 42% 14px 14px; }
+  55% { opacity: 0.45; }
+  100% { opacity: 0; transform: scale(1.22); border-radius: 4px; }
+}
+
+/* WebGL 虚拟形象 */
+.sp-avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  --mesh-avatar-bg: transparent;
+}
+
+/* 吸附态头像：静态裁切，避免小尺寸下渲染整幅 */
+.sp-dock-face {
+  position: absolute;
+  inset: 0;
+  background-image: url("/media/sprite/qing-open.webp");
+  background-repeat: no-repeat;
+  background-size: 300% auto;
+  background-position: 64% 11%;
+  border-radius: 50%;
+}
+
+.sp-root.follow .sp-body { animation: sp-float 5.6s ease-in-out infinite; }
+.sp-root.open .sp-body { animation: sp-float 5.6s ease-in-out infinite; }
+
+@keyframes sp-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+/* 光晕 */
+.sp-aura {
+  position: absolute;
+  left: 50%;
+  bottom: 2%;
+  width: 118%;
+  height: 34%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(201, 169, 97, 0.2), rgba(201, 169, 97, 0) 68%);
+  pointer-events: none;
+  animation: sp-aura 5.6s ease-in-out infinite;
+}
+@keyframes sp-aura {
+  0%, 100% { opacity: 0.5; transform: translateX(-50%) scale(0.96); }
+  50% { opacity: 0.9; transform: translateX(-50%) scale(1.04); }
+}
+.sp-root.dock .sp-aura { display: none; }
+
+/* 眨眼与说话 */
+
+/* 跟随态的招呼气泡 */
+.sp-bubble {
+  position: absolute;
+  bottom: 34%;
+  right: calc(100% + 12px);
+  width: max-content;
+  max-width: 208px;
+  padding: 10px 14px;
+  border: 1px solid rgba(201, 169, 97, 0.34);
+  background: rgba(14, 22, 18, 0.94);
+  color: rgba(241, 237, 225, 0.9);
+  font-size: 12.5px;
+  line-height: 1.7;
+  letter-spacing: 0.5px;
+  text-align: left;
+  cursor: pointer;
+  animation: sp-bubble-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.sp-root.side-left .sp-bubble {
+  right: auto;
+  left: calc(100% + 12px);
+}
+@keyframes sp-bubble-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.sp-bubble:hover { border-color: rgba(201, 169, 97, 0.6); }
+
+/* 吸附态提示 */
+.sp-tip {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 8px);
+  transform: translateY(-50%);
+  padding: 4px 9px;
+  border: 1px solid rgba(201, 169, 97, 0.32);
+  background: rgba(14, 22, 18, 0.92);
+  color: rgba(241, 237, 225, 0.8);
+  font-size: 10.5px;
+  letter-spacing: 2px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.sp-root.side-left .sp-tip {
+  right: auto;
+  left: calc(100% + 8px);
+}
+
+/* 对话浮层：问答态下人物居中放大，面板让位到一侧或下方 */
+.sp-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 138;
+  border: none;
+  padding: 0;
+  cursor: default;
+  background:
+    radial-gradient(ellipse 62% 54% at 52% 42%, rgba(4, 8, 6, 0.3), rgba(3, 6, 5, 0.8) 100%);
+  backdrop-filter: blur(1.5px);
+}
+
+.sp-panel {
+  z-index: 152;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 16px 16px 15px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 28%, rgba(255, 255, 255, 0) 52%),
+    rgba(18, 28, 23, 0.66);
+  backdrop-filter: blur(26px) saturate(1.4);
+  -webkit-backdrop-filter: blur(26px) saturate(1.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    0 26px 64px rgba(0, 0, 0, 0.62);
+}
+
+.sp-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(226, 216, 190, 0.12);
+}
+.sp-panel-name {
+  font-family: "Songti SC", "SimSun", serif;
+  font-size: 13.5px;
+  letter-spacing: 3px;
+  color: #C9A961;
+  flex: none;
+}
+.sp-panel-sub {
+  flex: 1;
+  margin-left: 10px;
+  font-size: 10.5px;
+  letter-spacing: 0.6px;
+  color: rgba(241, 237, 225, 0.34);
+  text-align: right;
+  padding-right: 8px;
+}
+.sp-panel-close {
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: none;
+  color: rgba(241, 237, 225, 0.5);
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 0.25s;
+}
+.sp-panel-close:hover { color: #C9A961; }
+
+.sp-log {
+  flex: 1;
+  min-height: 92px;
+  max-height: 224px;
+  margin-top: 10px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding-right: 2px;
+}
+.sp-log::-webkit-scrollbar { width: 4px; }
+.sp-log::-webkit-scrollbar-thumb { background: rgba(201, 169, 97, 0.32); }
+
+.sp-msg { margin-top: 11px; }
+.sp-msg:first-child { margin-top: 0; }
+.sp-msg p {
+  margin: 0;
+  font-size: 12.8px;
+  line-height: 1.85;
+  color: rgba(241, 237, 225, 0.9);
+}
+.sp-msg.user { text-align: right; }
+.sp-msg.user p {
+  display: inline-block;
+  padding: 7px 11px;
+  border: 1px solid rgba(201, 169, 97, 0.34);
+  color: #C9A961;
+  font-size: 12px;
+}
+
+.sp-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+.sp-links a {
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  color: #C9A961;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(201, 169, 97, 0.4);
+  padding-bottom: 2px;
+}
+.sp-links a:hover { border-bottom-color: #C9A961; }
+
+.sp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.sp-chips button {
+  padding: 5px 10px;
+  border: 1px dashed rgba(226, 216, 190, 0.22);
+  background: none;
+  color: rgba(241, 237, 225, 0.62);
+  font-size: 11px;
+  cursor: pointer;
+  transition: border-color 0.25s, color 0.25s;
+}
+.sp-chips button:hover {
+  border-color: rgba(201, 169, 97, 0.5);
+  color: #C9A961;
+}
+
+.sp-input {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.sp-input input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(226, 216, 190, 0.2);
+  background: rgba(255, 255, 255, 0.02);
+  color: #F1EDE1;
+  font-size: 12px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.25s;
+}
+.sp-input input:focus { border-color: rgba(201, 169, 97, 0.6); }
+.sp-input input::placeholder { color: rgba(241, 237, 225, 0.3); }
+.sp-input button {
+  padding: 0 14px;
+  border: 1px solid rgba(201, 169, 97, 0.45);
+  background: rgba(201, 169, 97, 0.14);
+  color: #C9A961;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.25s;
+}
+.sp-input button:hover:not(:disabled) { background: rgba(201, 169, 97, 0.24); }
+.sp-input button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.sp-note {
+  margin: 12px 0 0;
+  padding-top: 9px;
+  padding-bottom: 2px;
+  border-top: 1px solid rgba(226, 216, 190, 0.1);
+  font-size: 11px;
+  line-height: 1.7;
+  letter-spacing: 0.5px;
+  color: rgba(241, 237, 225, 0.46);
+}
+
+@media (max-width: 819px) {
+  .sp-panel {
+    padding: 14px 15px 14px;
+  }
+  .sp-panel-sub { display: none; }
+  .sp-log { min-height: 64px; max-height: 34vh; }
+  .sp-bubble { display: none; }
+  .sp-tip { display: none; }
+}
+
+/* ============================================================
+   生命感：一层独立的变换壳
+   与 .sp-root 的形态弹出、.sp-body 的浮动互不干扰，
+   只负责"被拎起时倾斜、放下时压缩回弹"。
+   ============================================================ */
+.sp-life {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 92%;
+  transform: translateY(var(--life-lift, 0px)) rotate(var(--life-tilt, 0deg));
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sp-root.dragging .sp-life { transition: none; }
+
+/* 停靠态：指针靠近时轻轻"垫脚"，像注意到有人来了 */
+.sp-root.dock:hover .sp-life { --life-lift: -3px; }
+.sp-root.open:hover .sp-life { --life-lift: -2px; }
+
+/* 放下时先压一下再弹回 */
+.sp-root.landed .sp-life {
+  animation: sp-land 0.56s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+@keyframes sp-land {
+  0%   { transform: translateY(0) scale(1.035, 0.955); }
+  45%  { transform: translateY(-4px) scale(0.985, 1.02); }
+  75%  { transform: translateY(1px) scale(1.006, 0.994); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-root { transition: none; }
+  .sp-spirit,
+  .sp-aura,
+  .sp-arm,
+  .sp-eye,
+  .sp-mouth { animation: none !important; }
+  .sp-bubble { animation: none; }
+  .sp-life { transition: none; }
+  .sp-root.landed .sp-life { animation: none; }
+  .sp-root.dock:hover .sp-life,
+  .sp-root.open:hover .sp-life { --life-lift: 0px; }
+}

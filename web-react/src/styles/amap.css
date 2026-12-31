@@ -1,0 +1,144 @@
+/* 高德底图容器：保持写意地图的 4:3 比例，外加金线画框，把导航地图拉回展陈语言 */
+
+.amap-shell {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  min-height: 320px;
+  overflow: hidden;
+  background: rgba(10, 16, 14, 0.5);
+}
+
+.amap-box {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  filter: saturate(0.82) brightness(0.9);
+}
+
+/* 画框与四角 */
+.amap-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border: 1px solid rgba(201, 169, 97, 0.22);
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.55);
+}
+.amap-corner {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  border: 0 solid var(--gold);
+  opacity: 0.85;
+}
+.amap-corner.tl { top: -1px; left: -1px; border-top-width: 1px; border-left-width: 1px; }
+.amap-corner.tr { top: -1px; right: -1px; border-top-width: 1px; border-right-width: 1px; }
+.amap-corner.bl { bottom: -1px; left: -1px; border-bottom-width: 1px; border-left-width: 1px; }
+.amap-corner.br { bottom: -1px; right: -1px; border-bottom-width: 1px; border-right-width: 1px; }
+
+/* 点位：金环 + 区县简称 */
+.am-pin {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  transition: transform 0.28s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+}
+.am-pin-seal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 169, 97, 0.68);
+  background: rgba(10, 16, 14, 0.84);
+  color: var(--gold);
+  font-family: var(--song), serif;
+  font-size: 15px;
+  line-height: 1;
+  box-shadow: 0 0 0 4px rgba(201, 169, 97, 0.07);
+  transition: background 0.26s, color 0.26s, border-color 0.26s, box-shadow 0.26s, transform 0.26s;
+}
+.am-pin-label {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  color: rgba(242, 238, 227, 0.74);
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
+}
+.am-pin:hover { transform: translateY(-2px); }
+.am-pin:hover .am-pin-seal {
+  border-color: var(--gold-bright);
+  transform: scale(1.1);
+}
+.am-pin.on .am-pin-seal {
+  background: var(--gold);
+  color: #0B100D;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 6px rgba(201, 169, 97, 0.16), 0 0 22px rgba(201, 169, 97, 0.45);
+  transform: scale(1.06);
+}
+.am-pin.on .am-pin-label { color: var(--gold-bright); }
+.am-pin:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 50%; }
+
+/* 加载态 */
+.amap-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: rgba(10, 16, 14, 0.5);
+  color: var(--ink-3);
+  font-size: 12.5px;
+  letter-spacing: 2px;
+}
+.amap-spinner {
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid rgba(201, 169, 97, 0.28);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: amap-spin 0.9s linear infinite;
+}
+@keyframes amap-spin { to { transform: rotate(360deg); } }
+
+/* 降级提示：压在画布底部，带渐变底，避免与比例尺、罗盘打架 */
+.amap-fallback-note {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  margin: 0;
+  padding: 22px 16px 10px;
+  font-size: 11.5px;
+  letter-spacing: 1px;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--ink-3);
+  background: linear-gradient(180deg, rgba(10, 16, 14, 0), rgba(10, 16, 14, 0.94) 55%);
+  pointer-events: none;
+}
+
+@media (max-width: 992px) {
+  .amap-shell { aspect-ratio: 4 / 3.4; }
+}
+
+
+/* 手机：写意地图可横向滑动，避免文字被缩到看不清 */
+@media (max-width: 768px) {
+  .map-canvas { overflow-x: auto; overflow-y: hidden; }
+  .map-canvas > svg { min-width: 520px; }
+  .map-canvas .map-scale,
+  .map-canvas .map-compass { display: none; }
+}

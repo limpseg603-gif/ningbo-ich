@@ -1,0 +1,100 @@
+/* ============================================================
+   全局：深墨底 + 青铜金（对齐主站视觉）
+   参考博物馆数字展的取舍：满幅深色、窄字距黄铜线、编辑式标题，
+   让器物成为画面主角，UI 退到边界。
+   ============================================================ */
+page {
+    min-height: 100%;
+    background: #0B120F;
+    color: #F1EDE1;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+.serif {
+    font-family: "Songti SC", "SimSun", "STSong", serif;
+}
+
+button {
+    border-radius: 8rpx;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    line-height: normal;
+}
+
+button::after {
+    border: none;
+}
+
+/* 通用：小节标题 */
+.sec {
+    margin-top: 64rpx;
+}
+
+.sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 26rpx;
+}
+
+.sec-kicker {
+    color: #C9A961;
+    font-size: 20rpx;
+    letter-spacing: 6rpx;
+}
+
+.sec-title {
+    display: block;
+    margin-top: 12rpx;
+    font-size: 40rpx;
+    letter-spacing: 4rpx;
+    line-height: 1.35;
+}
+
+.sec-en {
+    color: rgba(241, 237, 225, 0.3);
+    font-size: 18rpx;
+    letter-spacing: 3rpx;
+}
+
+/* 通用：分隔线 */
+.hair {
+    height: 1rpx;
+    background: rgba(226, 216, 190, 0.12);
+}
+
+/* 通用：卡片 */
+.card {
+    position: relative;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0) 55%), #121A16;
+    border: 1rpx solid rgba(226, 216, 190, 0.1);
+    border-radius: 12rpx;
+    overflow: hidden;
+}
+
+/* 通用：占位标识（实拍 / 建模未到位时统一用这个） */
+.ph {
+    position: absolute;
+    left: 16rpx;
+    bottom: 14rpx;
+    padding: 4rpx 12rpx;
+    font-size: 17rpx;
+    letter-spacing: 1rpx;
+    color: rgba(241, 237, 225, 0.55);
+    background: rgba(0, 0, 0, 0.42);
+    border: 1rpx solid rgba(226, 216, 190, 0.16);
+    border-radius: 4rpx;
+}
+
+/* 通用：空态 */
+.empty {
+    padding: 48rpx 24rpx;
+    text-align: center;
+    font-size: 23rpx;
+    line-height: 1.9;
+    color: #78837C;
+    border: 1rpx dashed rgba(226, 216, 190, 0.16);
+    border-radius: 12rpx;
+}

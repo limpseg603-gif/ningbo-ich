@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>页面未找到 · 宁波国家级非遗</title>
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#0b120f" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    background: #0b120f;
+    background-image:
+      radial-gradient(ellipse 78% 58% at 50% -14%, rgba(72, 114, 96, 0.42), transparent 72%),
+      radial-gradient(ellipse 44% 36% at 96% 12%, rgba(190, 144, 70, 0.1), transparent 70%),
+      radial-gradient(ellipse 52% 40% at 6% 86%, rgba(154, 113, 54, 0.08), transparent 72%);
+    color: #F2EEE3;
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    padding: 32px;
+  }
+  .box { position: relative; max-width: 560px; width: 100%; text-align: center; }
+  .seal {
+    width: 62px; height: 62px; margin: 0 auto 34px;
+    border-radius: 10px; background: #9A3A2F; color: #F4EFE3;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px; position: relative;
+    box-shadow: 0 12px 30px rgba(154, 58, 47, 0.34);
+  }
+  .seal::after { content: ""; position: absolute; inset: 4px; border: 1px solid rgba(255,255,255,.42); border-radius: 7px; }
+  .code {
+    font-family: Georgia, serif; font-size: 13px; letter-spacing: 6px;
+    color: rgba(201, 169, 97, 0.8); margin-bottom: 18px;
+  }
+  h1 { font-size: clamp(30px, 6vw, 42px); letter-spacing: 6px; font-weight: 700; line-height: 1.4; }
+  p {
+    margin-top: 20px; font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 14px; line-height: 2; letter-spacing: 1px;
+    color: rgba(242, 238, 227, 0.56);
+  }
+  .links { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .links a {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 26px; border: 1px solid rgba(226, 216, 190, 0.24);
+    color: rgba(242, 238, 227, 0.82); text-decoration: none;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 13px; letter-spacing: 2px;
+    transition: border-color .25s, color .25s, background .25s;
+  }
+  .links a:hover { border-color: #C9A961; color: #C9A961; background: rgba(201, 169, 97, 0.08); }
+  .links a.primary { background: #C9A961; border-color: #C9A961; color: #0B100D; }
+  .links a.primary:hover { background: #DCBB72; border-color: #DCBB72; color: #0B100D; }
+  .rule { width: 48px; height: 1px; background: linear-gradient(90deg, transparent, #C9A961, transparent); margin: 0 auto 30px; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <div class="seal" aria-hidden="true">甬</div>
+    <div class="code">404 · NOT FOUND</div>
+    <h1>此处无展品</h1>
+    <p>这条路径上没有对应的展厅，可能是链接已更新，或地址输入有误。<br />不妨从长卷重新看起。</p>
+    <div class="rule" style="margin-top:34px"></div>
+    <div class="links">
+      <a class="primary" href="./">回到首页</a>
+      <a href="treasure.html">珍品鉴赏</a>
+      <a href="map.html">非遗地图</a>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,721 @@
+/* ============================================================
+   液态玻璃材质 · 全站统一
+   ------------------------------------------------------------
+   按 WWDC25 Liquid Glass 的四层结构组织：
+     ① 折射层  backdrop-filter（位移 + 模糊 + 饱和）
+     ② 本体层  低饱和半透明底，透来自背后，不靠自己压色
+     ③ 软反光  inset 负扩散，只在内侧边缘亮
+     ④ 硬高光  inset 1px 对角，左上弱、右下强 —— 同值会读成一圈描边
+   外加「边缘厚度」：亮棱 1px + 内侧吸收光的暗边 1px，两者叠出玻璃的厚度。
+
+   性能约定：
+   - 卡片静止时不挂 backdrop-filter，靠光效层做玻璃感；hover / 激活时才采样背景。
+     12-02 的实测是 12+ 层常驻实时模糊会把 300fps 压到 50fps，这条不再重犯。
+   - 按钮面积小、数量少，允许常驻模糊。
+   ============================================================ */
+
+:root {
+  /* 单色填充会把卡片拍成一块灰板。玻璃的厚度来自明度变化：
+     顶部一层天光、四周一圈压暗、中间才是半透明的底。 */
+  /* ===== 液态玻璃统一标准 =====
+     ① 染色极淡（.05）：颜色由背后的内容决定，不是自己刷的
+     ② 模糊小（8px）：糊狠了背景就成均匀色块，通透感全没了
+     ③ 饱和度拉高（1.95）：模糊会冲淡颜色，必须补回来
+     ④ 亮度略提（1.12）：玻璃在深底上要「比背景亮一档」才透 */
+  --lg-surface:
+    radial-gradient(120% 88% at 50% -12%, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 44%, rgba(255, 255, 255, 0) 74%),
+    radial-gradient(108% 100% at 50% 56%, rgba(4, 8, 6, 0) 44%, rgba(4, 8, 6, 0.26) 100%),
+    rgba(240, 244, 238, 0.05);
+  --lg-surface-hi:
+    radial-gradient(120% 88% at 50% -12%, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 44%, rgba(255, 255, 255, 0) 74%),
+    radial-gradient(108% 100% at 50% 56%, rgba(4, 8, 6, 0) 44%, rgba(4, 8, 6, 0.22) 100%),
+    rgba(250, 252, 248, 0.075);
+  --lg-tint: rgba(28, 43, 36, 0.4);
+  --lg-tint-hi: rgba(34, 51, 43, 0.5);
+  --lg-rim: rgba(255, 255, 255, 0.13);
+  --lg-rim-in: rgba(4, 9, 7, 0.26);
+  --lg-spec-a: rgba(255, 255, 255, 0.5);
+  --lg-spec-b: rgba(255, 255, 255, 0.62);
+  --lg-top: rgba(255, 255, 255, 0.42);
+  --lg-bottom: rgba(255, 255, 255, 0.12);
+  --lg-soft: rgba(255, 255, 255, 0.1);
+  --lg-drop: 0 18px 40px rgba(0, 0, 0, 0.38), 0 2px 8px rgba(0, 0, 0, 0.24);
+  --lg-drop-hi: 0 26px 52px rgba(0, 0, 0, 0.44), 0 4px 12px rgba(0, 0, 0, 0.28);
+  --lg-drop-sm: 0 8px 20px rgba(0, 0, 0, 0.3), 0 1px 4px rgba(0, 0, 0, 0.22);
+  --lg-blur: 12px;
+  --lg-sat: 1.55;
+
+  /* 卡片与按钮共用的四层光效（不含投影，投影各档不同） */
+  /* 不再用 inset 0 0 0 1px 画一圈闭合白边——那是一条描边，不是玻璃。
+     改成方向性：顶边最亮、底边回光、左右侧光递减，光才有来源。 */
+  /* 0.05 的极淡全框在深底上几乎看不见，但能让边缘不糊；
+     再叠一层顶部天光与内缘柔光，卡片才有厚度，而不是一块灰板。 */
+  --lg-layers:
+    inset 0 1px 0 var(--lg-top),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    inset 0 0 40px -18px var(--lg-soft);
+}
+
+/* 折射滤镜的定义容器：只承载 <filter>/<feImage>，不参与任何布局。
+   这条规则原先只写在 gallery-3d.css（仅珍品页引入）。地图 / 路线 / 工艺长卷
+   三页的 <svg class="lg-defs"> 因此退回默认 300×150 内联尺寸，把吸顶导航胶囊
+   从 78px 撑到 237px —— 这就是「切换页面后导航栏突然变大」的根因。
+   放到全站每页都会引入的 liquid-glass.css，并在组件上加内联零尺寸兜底。 */
+.lg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ============ 一、卡片 ============ */
+
+.craft-card,
+.g-item,
+.route-card,
+.dp-card,
+.entry-card,
+.tl-item,
+.cf-card,
+.hv-news-item {
+  background: var(--lg-surface);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: var(--lg-layers), var(--lg-drop);
+  /* 常驻采样：只在 hover 才模糊的话，静止时就是一块半透明灰板 */
+  backdrop-filter: blur(8px) saturate(1.95) brightness(1.12);
+  -webkit-backdrop-filter: blur(8px) saturate(1.95) brightness(1.12);
+  transition:
+    box-shadow 0.28s ease,
+    background 0.28s ease,
+    border-color 0.28s ease,
+    backdrop-filter 0.28s ease,
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 悬停：抬高、玻璃折射上线（只在这一刻采样背景） */
+.craft-card:hover,
+.g-item:hover,
+.route-card:hover,
+.dp-card:hover,
+.entry-card:hover,
+.cf-card:hover {
+  background: var(--lg-tint-hi);
+  border-color: rgba(255, 255, 255, 0.34);
+  box-shadow: var(--lg-layers), var(--lg-drop-hi);
+  backdrop-filter: blur(10px) saturate(2) brightness(1.14);
+  -webkit-backdrop-filter: blur(10px) saturate(2) brightness(1.14);
+}
+
+/* 时间轴节点贴着竖线，透底会露出线头，只给光效不给背景 */
+.tl-item {
+  background: rgba(28, 43, 36, 0.24);
+}
+
+/* ============ 二、按钮 ============ */
+
+.btn,
+.cta,
+.ss-trigger,
+.chip,
+.ink-btn,
+.car-btn,
+.g-more,
+.hv-more,
+.hv-entry-go,
+.ce-btn {
+  position: relative;
+  background: var(--lg-tint);
+  border: 1px solid var(--lg-rim);
+  box-shadow:
+    inset 1px 1px 0 var(--lg-spec-a),
+    inset -1px -1px 0 var(--lg-spec-b),
+    inset 0 1px 0 var(--lg-top),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 14px -4px var(--lg-soft),
+    var(--lg-drop-sm);
+  backdrop-filter: blur(6px) saturate(1.9) brightness(1.1);
+  -webkit-backdrop-filter: blur(6px) saturate(1.9) brightness(1.1);
+  transition:
+    background 0.24s ease,
+    border-color 0.24s ease,
+    box-shadow 0.24s ease,
+    color 0.24s ease,
+    translate 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn:hover,
+.cta:hover,
+.ss-trigger:hover,
+.chip:hover,
+.ink-btn:hover,
+.car-btn:hover,
+.g-more:hover,
+.hv-more:hover,
+.ce-btn:hover {
+  background: var(--lg-tint-hi);
+  border-color: rgba(255, 255, 255, 0.38);
+  translate: 0 -1px;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.62),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    inset 0 0 18px -4px rgba(255, 255, 255, 0.14),
+    0 12px 26px rgba(0, 0, 0, 0.34),
+    0 2px 6px rgba(0, 0, 0, 0.24);
+}
+
+.btn:active,
+.cta:active,
+.ss-trigger:active,
+.chip:active,
+.ink-btn:active,
+.car-btn:active,
+.g-more:active,
+.hv-more:active,
+.ce-btn:active {
+  translate: 0 0;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.4),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 2px 6px rgba(0, 0, 0, 0.22),
+    0 4px 10px rgba(0, 0, 0, 0.26);
+}
+
+/* 主按钮：金色玻璃，靠色而不是靠实底 */
+.btn.primary {
+  background: linear-gradient(180deg, rgba(201, 169, 97, 0.26), rgba(160, 128, 62, 0.18));
+  border-color: rgba(214, 182, 110, 0.42);
+  color: #F6EEDA;
+}
+.btn.primary:hover {
+  background: linear-gradient(180deg, rgba(201, 169, 97, 0.36), rgba(160, 128, 62, 0.24));
+}
+
+/* 当前选中的筛选标签 */
+.chip.on,
+.chip[aria-pressed='true'] {
+  background: linear-gradient(180deg, rgba(201, 169, 97, 0.24), rgba(160, 128, 62, 0.16));
+  border-color: rgba(214, 182, 110, 0.5);
+  color: #F6EEDA;
+}
+
+/* ============ 三、顶部导航：整条厚玻璃 + 导航项叠小块玻璃 ============ */
+/* 参照 iOS 底部栏的做法：外层是一条有厚度的玻璃条，内部控件各自再起一层玻璃，
+   两层高光叠加后，滚过正文时能看出「玻璃压着内容」的纵深。 */
+header#header {
+  background: linear-gradient(180deg, rgba(30, 46, 38, 0.78) 0%, rgba(19, 30, 25, 0.7) 100%);
+  backdrop-filter: blur(32px) saturate(1.75) brightness(1.05);
+  -webkit-backdrop-filter: blur(32px) saturate(1.75) brightness(1.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 16px 44px rgba(0, 0, 0, 0.34);
+}
+
+/* 导航项：默认是透明玻璃块（只有边缘），hover / 当前页才亮起来 */
+#root .nav .links a,
+.hv .hv-nav-side a {
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition:
+    background 0.24s ease,
+    border-color 0.24s ease,
+    box-shadow 0.24s ease,
+    color 0.24s ease;
+}
+#root .nav .links a:hover,
+.hv .hv-nav-side a:hover,
+#root .nav .links a.on {
+  background: rgba(255, 255, 255, 0.055);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.5),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 0 12px -3px rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px) saturate(1.5);
+  -webkit-backdrop-filter: blur(10px) saturate(1.5);
+}
+
+/* 首页胶囊按钮：常驻一层玻璃，与导航条形成双层光 */
+#root .nav .links a.nav-home {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.52),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.44),
+    inset 0 0 14px -4px rgba(255, 255, 255, 0.14),
+    0 4px 12px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(10px) saturate(1.5);
+  -webkit-backdrop-filter: blur(10px) saturate(1.5);
+}
+#root .nav .links a.nav-home:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+/* ============ 四、修正上一轮的覆盖失误 ============ */
+/* 「展开 →」「查看全部九件」本来是纯文字链接，被当成按钮加了 1px 全边框，
+   于是两侧出现一道直角白框。改成真正的胶囊：有内边距和圆角，边框才成立。 */
+.hv-entry-go,
+.hv-more {
+  width: fit-content;
+  justify-self: start;
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--lg-rim);
+  background: var(--lg-tint);
+  box-shadow:
+    inset 1px 1px 0 var(--lg-spec-a),
+    inset -1px -1px 0 var(--lg-spec-b),
+    inset 0 1px 0 var(--lg-top),
+    var(--lg-drop-sm);
+}
+.hv-more {
+  border-bottom: 1px solid var(--lg-rim);
+}
+.hv-entry-go:hover,
+.hv-more:hover {
+  background: var(--lg-tint-hi);
+  border-color: rgba(255, 255, 255, 0.38);
+  border-bottom-color: rgba(255, 255, 255, 0.38);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.62),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    0 12px 26px rgba(0, 0, 0, 0.32);
+}
+
+/* 入口长条：上一轮只改了 background，被后置的同名规则盖掉了；
+   顺带修掉「圆角处露直角」—— 内部 visual 铺满整条且没裁剪，把 20px 圆角顶成了直角。 */
+.hv-entry {
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--lg-tint);
+  /* 只要顶部一道天光。左右各留 1px 亮线时，四条合起来仍是一个矩形框，
+     这正是「白框」的来源——玻璃不该有闭合描边。 */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 0 34px -14px rgba(255, 255, 255, 0.07),
+    var(--lg-drop);
+}
+.hv-entry:hover {
+  background: var(--lg-tint-hi);
+}
+
+/* 首屏英文小标：原本 10.5px、透明度 .62，压在装帧纹样上几乎被吃掉 */
+.hv-hero-en {
+  font-size: 12px;
+  letter-spacing: 5.5px;
+  color: rgba(241, 237, 225, 0.82);
+  text-shadow: 0 1px 3px rgba(6, 12, 9, 0.55);
+}
+
+/* ============ 五、悬浮胶囊导航（内页 + 首页） ============ */
+/* 满宽条会把页面切成上下两段，玻璃也失去「浮在内容上」的感觉。
+   收成一条圆角悬浮栏：宽度受限、四周留边，滚过正文时背景从下方透上来。 */
+header#header {
+  position: sticky;
+  top: 12px;
+  width: min(1180px, calc(100% - 28px));
+  margin: 12px auto 0;
+  padding: 0 22px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  /* 不透明度压到 .3：玻璃的颜色来自「采样到的背景」，不是自己刷的深色。
+     这是液态玻璃和毛玻璃的分界——刷实色就永远是同一个颜色。 */
+  background: rgba(24, 37, 30, 0.32);
+  backdrop-filter: blur(26px) saturate(1.85) brightness(1.06);
+  -webkit-backdrop-filter: blur(26px) saturate(1.85) brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.18),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.14),
+    0 10px 34px rgba(0, 0, 0, 0.32);
+  transition:
+    background 0.4s ease,
+    box-shadow 0.4s ease,
+    top 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+header#header.scrolled {
+  background: rgba(24, 37, 30, 0.4);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* 当前页不再靠下划线标记：下划线在玻璃条上是一条割裂的横杠 */
+#root .nav .links a::after,
+#root .nav .links a.on::after,
+#root .nav .links a:hover::after {
+  display: none;
+}
+
+/* 首页导航同样收成悬浮胶囊 */
+.hv .hv-nav {
+  top: 14px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: min(1180px, calc(100vw - 32px));
+  padding: 10px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  /* 常驻材质：不靠 .on 才出现，滚动时才加深 */
+  background: rgba(24, 37, 30, 0.26);
+  backdrop-filter: blur(22px) saturate(1.7) brightness(1.05);
+  -webkit-backdrop-filter: blur(22px) saturate(1.7) brightness(1.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 30px rgba(0, 0, 0, 0.28);
+}
+.hv .hv-nav.on {
+  background: rgba(24, 37, 30, 0.42);
+  backdrop-filter: blur(28px) saturate(1.85) brightness(1.06);
+  -webkit-backdrop-filter: blur(28px) saturate(1.85) brightness(1.06);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+    0 14px 38px rgba(0, 0, 0, 0.34);
+}
+
+/* 导航项：材质常驻（低强度），hover / 当前页才提亮。
+   常驻的关键是「有一层自己的玻璃」，否则只有 hover 时才像按钮。 */
+#root .nav .links a,
+.hv .hv-nav-side a {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.24),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px) saturate(1.4);
+  -webkit-backdrop-filter: blur(8px) saturate(1.4);
+}
+.nav .links a:hover,
+.nav .links a.on,
+.hv-nav-side a:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.26);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.58),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 0 16px -4px rgba(255, 255, 255, 0.16),
+    0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* 入口长条的右半原本是 #2A4238 → #0A100D 的不透明径向渐变，
+   整块实色在玻璃条上读成一个矩形色块。改成半透明，让卡片材质贯通。 */
+.hv-entry-visual {
+  background:
+    radial-gradient(ellipse at 60% 40%, rgba(58, 92, 78, 0.34) 0%, rgba(24, 38, 31, 0.26) 48%, rgba(10, 16, 13, 0.18) 100%);
+}
+
+/* 按钮比卡片更透：小面积里要看得见背后的颜色，才不像一块磨砂塑料 */
+:root {
+  --lg-tint-btn: rgba(255, 255, 255, 0.06);
+  --lg-tint-btn-hi: rgba(255, 255, 255, 0.11);
+}
+.btn,
+.cta,
+.ss-trigger,
+.chip,
+.ink-btn,
+.car-btn,
+.g-more,
+.hv-more,
+.hv-entry-go,
+.ce-btn {
+  background: var(--lg-tint-btn);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+.btn:hover,
+.cta:hover,
+.ss-trigger:hover,
+.chip:hover,
+.ink-btn:hover,
+.car-btn:hover,
+.g-more:hover,
+.hv-more:hover,
+.ce-btn:hover,
+.hv-entry-go:hover {
+  background: var(--lg-tint-btn-hi);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+/* 入口长条左右两列之间有一条明度断线：视觉区的径向底从 42% 处起跳，
+   与左列玻璃形成一刀切。用渐变遮罩让右列左缘淡入，边界自然消失。 */
+/* 只在两列并排时生效：窄屏是单列、视觉区在上，这时遮罩会让它左缘缺一块 */
+/* 视觉区那块底本身就是一个矩形：径向渐变有明确的边界，
+   叠在亮一点的左列上就成了一圈"框"。改成以 transparent 收尾，
+   再从四边羽化，边界彻底消失，只剩中间一层托着色线描。 */
+.hv-entry-visual {
+  background: radial-gradient(
+    ellipse 72% 82% at 56% 44%,
+    rgba(58, 92, 78, 0.24) 0%,
+    rgba(32, 50, 41, 0.12) 52%,
+    rgba(16, 26, 21, 0) 78%
+  );
+  -webkit-mask-image: radial-gradient(ellipse 78% 92% at 56% 44%, #000 52%, transparent 84%);
+  mask-image: radial-gradient(ellipse 78% 92% at 56% 44%, #000 52%, transparent 84%);
+}
+
+/* ============ 三卷展开：拆掉容器的浅色底 ============ */
+/* 原实现用「容器铺浅色 + gap:1px」画分隔线：
+     .hv-entry-list { gap: 1px; background: var(--hv-line); border-top/bottom: 1px; }
+   卡片一旦有圆角，四角就露出这层浅色，看起来是一圈亮框 —— 白框的真正来源在这里，
+   不在卡片自身。改成透明容器 + 真实间距，每张卡独立浮在背景上。 */
+.hv-entry-list {
+  gap: 16px;
+  background: transparent;
+  border-top: 0;
+  border-bottom: 0;
+}
+
+/* ============ 六、首页卡片：还原原材质，只去掉白框 + 加采样 ============ */
+/* 上一版为了消白框，把 background 和 box-shadow 一起重写了，
+   结果连组员调的「顶部罩光 + 深色玻璃底」也一起丢掉，卡片被拍成一块灰板。
+   这里回到原值，只拆掉那条 inset 0 0 0 0.5px 的全框，再叠一层常驻采样。
+   .hv 前缀把特异性提到 0,2,0，压过 home-v2.css 里的同名规则。 */
+
+.hv .hv-entry {
+  border: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  /* 玻璃在深底上要「比背景亮一档」：白罩光 + 极淡白底 + 四周压暗。
+     用深色底会反过来把卡片压成一块暗板，边界也看不出来。 */
+  background: var(--lg-surface);
+  backdrop-filter: blur(14px) saturate(1.5) brightness(1.03);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5) brightness(1.03);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 0 44px -20px rgba(255, 255, 255, 0.1),
+    0 28px 58px rgba(0, 0, 0, 0.5),
+    0 3px 10px rgba(0, 0, 0, 0.3);
+  transition:
+    background 0.4s ease,
+    box-shadow 0.4s ease,
+    backdrop-filter 0.4s ease,
+    translate 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hv .hv-entry:hover {
+  background: var(--lg-surface-hi);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 0 52px -20px rgba(255, 255, 255, 0.14),
+    0 30px 64px rgba(0, 0, 0, 0.46);
+}
+
+.hv .hv-entry-list {
+  gap: 16px;
+  background: transparent;
+  border: 0;
+}
+
+.hv .hv-feature {
+  border: 0;
+  border-radius: 20px;
+  background: var(--hv-glass-hi), var(--lg-surface);
+  backdrop-filter: blur(8px) saturate(1.95) brightness(1.12);
+  -webkit-backdrop-filter: blur(12px) saturate(1.45) brightness(1.03);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 0 26px rgba(255, 255, 255, 0.05),
+    0 24px 52px rgba(0, 0, 0, 0.42);
+}
+
+.hv .hv-feature:hover {
+  translate: 0 -5px;
+  background: var(--hv-glass-hi), var(--lg-surface-hi);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.46),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 34px rgba(255, 255, 255, 0.09),
+    0 34px 66px rgba(0, 0, 0, 0.5);
+}
+
+/* 视觉区回到原底色（这一块本来就不是白框的来源，之前的羽化反而让它发虚） */
+.hv .hv-entry-visual {
+  background: radial-gradient(ellipse at 60% 40%, #2A4238 0%, #16241E 48%, #0A100D 100%);
+}
+
+/* ============ 七、朱红液态玻璃印章（全部「甬」字） ============ */
+/* 上一版是「实色红渐变 + 1px 边框 + ::after 内框」，读起来是塑料片：
+   - 红太实，backdrop 采样被自己的底色压掉，背景换了颜色它也不变；
+   - 边框 + 内框叠成双层框，不自然。
+   改成：极低 alpha 的红（背景色能透上来）、无边框、只剩光。 */
+
+:is(.hv-logo-seal, .hv-hero-seal, .hv-splash-mark, .dt-seal, .logo .seal) {
+  position: relative;
+  overflow: hidden;
+  border: none;
+  border-radius: 8px;
+  color: #FFF3EE;
+  /* 染色压到 .2：像 iOS 图标那样，颜色主要由背后的内容决定 */
+  /* 亮红染色 + 一层白雾：深底上必须比背景亮，才可能「透亮」；
+     只靠降低透明度只会透出一块更暗的绿。 */
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 40%, rgba(255, 255, 255, 0) 72%),
+    rgba(226, 96, 70, 0.26);
+  /* blur 1.2px：糊太狠背景就成了均匀色块，玻璃的「透亮」正是细节还在 */
+  backdrop-filter: blur(1.2px) saturate(2.3) brightness(1.22);
+  -webkit-backdrop-filter: blur(1.2px) saturate(2.3) brightness(1.22);
+  box-shadow:
+    /* 顶面受光、底面吸光，一硬一软给出厚度 */
+    inset 0 1.5px 0 rgba(255, 228, 214, 0.72),
+    inset 0 -1.5px 1.5px rgba(54, 8, 4, 0.42),
+    /* 四周内缘压暗：玻璃是有体积的，边缘比中间暗一圈 */
+    inset 0 0 12px -3px rgba(44, 8, 4, 0.5),
+    /* 内缘红色回光，代替原先那圈内框 */
+    inset 0 0 16px -4px rgba(255, 140, 110, 0.4),
+    0 5px 16px rgba(78, 20, 12, 0.36),
+    0 0 24px rgba(186, 69, 48, 0.18);
+  text-shadow:
+    0 1px 2px rgba(72, 14, 8, 0.5),
+    0 0 10px rgba(255, 168, 138, 0.3);
+}
+
+/* 斜向反光带：塑料是均匀打亮，玻璃是一道有角度的反光 */
+:is(.hv-logo-seal, .hv-hero-seal, .hv-splash-mark, .dt-seal, .logo .seal)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.46) 0%,
+    rgba(255, 255, 255, 0.12) 22%,
+    rgba(255, 255, 255, 0) 44%,
+    rgba(255, 255, 255, 0) 60%,
+    rgba(255, 210, 190, 0.22) 100%
+  );
+  pointer-events: none;
+}
+
+/* 不再有 ::after 内框 —— 双层框就在这里，去掉 */
+:is(.hv-logo-seal, .hv-hero-seal, .hv-splash-mark, .dt-seal, .logo .seal)::after {
+  display: none;
+}
+
+/* 开屏那枚按尺寸放大光的柔度，否则小图的高光放到 86px 会像塑料片 */
+.hv-splash-mark {
+  border-radius: 16px;
+  background: rgba(196, 72, 50, 0.18);
+  backdrop-filter: blur(2px) saturate(2.2) brightness(1.12);
+  -webkit-backdrop-filter: blur(2px) saturate(2.2) brightness(1.12);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 226, 212, 0.66),
+    inset 0 -3px 4px rgba(54, 9, 5, 0.42),
+    inset 0 0 26px -2px rgba(255, 134, 104, 0.32),
+    0 14px 40px rgba(78, 20, 12, 0.46),
+    0 0 52px rgba(186, 69, 48, 0.26);
+}
+
+/* 大幅「甬」字：仍是装帧记号，用同色系朱红压到极低透明度 */
+.hv-seal-big,
+.page-seal {
+  color: #C0483A;
+}
+
+.ring-stage::after,
+.spot-stage::after {
+  color: rgba(214, 132, 112, 0.075);
+}
+
+/* 印章折射：Chromium 下让边缘真的弯折背景，非 Chromium 保持纯染色 + 模糊 */
+html[data-lg='on'] :is(.hv-logo-seal, .hv-hero-seal, .hv-splash-mark, .dt-seal, .logo .seal) {
+  backdrop-filter: url(#lg-seal) blur(1.2px) saturate(2.3) brightness(1.22);
+  -webkit-backdrop-filter: url(#lg-seal) blur(1.2px) saturate(2.3) brightness(1.22);
+}
+
+/* ============ 九、真实折射：导航条与卡片常驻位移 ============ */
+/* 只有 blur 是毛玻璃；要让滚过去的文字被「掰弯」，必须挂 SVG 位移滤镜。 */
+html[data-lg='on'] header#header {
+  backdrop-filter: url(#lg-nav) blur(12px) saturate(1.8) brightness(1.06);
+  -webkit-backdrop-filter: url(#lg-nav) blur(12px) saturate(1.8) brightness(1.06);
+}
+html[data-lg='on'] .hv .hv-nav {
+  backdrop-filter: url(#lg-nav) blur(12px) saturate(1.8) brightness(1.06);
+  -webkit-backdrop-filter: url(#lg-nav) blur(12px) saturate(1.8) brightness(1.06);
+}
+html[data-lg='on'] .hv .hv-feature {
+  backdrop-filter: url(#lg-feat) blur(6px) saturate(1.95) brightness(1.12);
+  -webkit-backdrop-filter: url(#lg-feat) blur(6px) saturate(1.95) brightness(1.12);
+}
+
+/* 印章再透一档：alpha .26 在深底上读起来是实心块 */
+:is(.hv-logo-seal, .hv-hero-seal, .hv-splash-mark, .dt-seal, .logo .seal) {
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 42%, rgba(255, 255, 255, 0) 74%),
+    rgba(228, 104, 78, 0.18);
+}
+html[data-lg='on'] :is(.hv-logo-seal, .hv-hero-seal, .hv-splash-mark, .dt-seal, .logo .seal) {
+  backdrop-filter: url(#lg-seal) blur(1px) saturate(2.4) brightness(1.35);
+  -webkit-backdrop-filter: url(#lg-seal) blur(1px) saturate(2.4) brightness(1.35);
+}
+
+/* ============ 十、胶囊导航的尺寸收敛 ============ */
+/* 胶囊宽度受视口限制后，logo + 5 个导航项 + 搜索在 820–1100px 区间放不下，
+   grid 被撑破，导航条整体变高变胖。按断点逐级收紧，而不是一路缩。 */
+.hv .hv-nav {
+  padding: 8px 20px;
+}
+
+@media (max-width: 1180px) {
+  .hv .hv-nav { padding: 7px 16px; }
+  .hv .hv-nav-side { gap: 16px; }
+  .hv .hv-nav-side a { padding: 5px 9px; font-size: 12px; letter-spacing: 1.2px; }
+  .hv .hv-logo-seal { width: 34px; height: 34px; font-size: 15px; }
+  .hv .hv-logo-text b { font-size: 14px; letter-spacing: 2.4px; }
+  .hv .hv-logo-text small { font-size: 9px; letter-spacing: 2px; }
+}
+
+@media (max-width: 1020px) {
+  .hv .hv-nav-side { gap: 10px; }
+  .hv .hv-nav-side a { padding: 5px 7px; font-size: 11.5px; letter-spacing: 0.8px; }
+  .hv .hv-logo-text small { display: none; }
+  .hv .hv-logo-seal { width: 30px; height: 30px; font-size: 13px; border-radius: 6px; }
+}
+
+@media (max-width: 860px) {
+  /* home-v2.css 在 ≤760 把 grid 改成 auto 1fr auto：左列宽、右列窄，
+     中间的 logo 落在 1fr 列里左对齐，整体右偏 17px —— 这就是「不居中」的来源。
+     这里改回 1fr auto 1fr，两侧等宽，logo 才真正居中。 */
+  .hv .hv-nav { padding: 6px 12px; grid-template-columns: 1fr auto 1fr; }
+  .hv .hv-logo { justify-self: center; }
+  /* 窄屏只留「首页 + 当前卷 + 搜索」，其余交给页面内导航 */
+  .hv .hv-nav-side.left a:not(.hv-home-btn) { display: none; }
+  .hv .hv-nav-side.right a:nth-child(2) { display: none; }
+  .hv .hv-logo-text b { font-size: 13px; letter-spacing: 1.6px; }
+}
+
+/* ---- 内页顶栏与首页同尺寸：切页时胶囊不忽大忽小 ----
+   内页胶囊高度 = .nav 的固定高度 + 上下 1px 边框，按断点对齐首页 .hv-nav 的实测值
+   （58 / 50 / 47px）。此前内页 .nav 固定 76px，从首页切到内页会高 20px。 */
+header#header .nav { height: 56px; }
+/* 移动端展开菜单挂到胶囊下缘（原 top: var(--nav-h)=76px，胶囊变矮后会脱节） */
+header#header.open .links { top: 100%; }
+
+@media (max-width: 1180px) {
+  header#header .nav { height: 48px; gap: 22px; }
+  header#header .logo .seal { width: 34px; height: 34px; font-size: 15px; }
+  header#header .logo .t1 { font-size: 14px; letter-spacing: 2.4px; }
+  header#header .logo .t2 { font-size: 9px; letter-spacing: 2px; }
+  header#header .nav .links { gap: 18px; letter-spacing: 1.6px; }
+  header#header .nav .cta { padding: 7px 16px; font-size: 12px; letter-spacing: 2px; }
+}
+
+@media (max-width: 1020px) {
+  header#header .logo .seal { width: 30px; height: 30px; font-size: 13px; border-radius: 6px; }
+  header#header .logo .t2 { display: none; }
+}
+
+@media (max-width: 860px) {
+  header#header .nav { height: 45px; }
+}

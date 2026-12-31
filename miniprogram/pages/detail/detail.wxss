@@ -1,0 +1,249 @@
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 0 0 100rpx;
+    background: #0B120F;
+}
+
+/* ---------- 上图 ---------- */
+.art {
+    position: relative;
+    height: 620rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.art-glow {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 520rpx;
+    height: 520rpx;
+    margin: -260rpx 0 0 -260rpx;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.18), transparent 62%);
+}
+
+.art-mark {
+    position: relative;
+    font-size: 300rpx;
+    color: rgba(255, 255, 255, 0.13);
+    line-height: 1;
+}
+
+.art-fade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 180rpx;
+    background: linear-gradient(180deg, rgba(11, 18, 15, 0), rgba(11, 18, 15, 0.92) 78%, #0B120F);
+}
+
+/* ---------- 下文 ---------- */
+.head {
+    padding: 0 40rpx;
+    margin-top: -40rpx;
+    position: relative;
+}
+
+.head-kicker {
+    display: flex;
+    align-items: center;
+    gap: 12rpx;
+    font-size: 20rpx;
+    letter-spacing: 2rpx;
+}
+
+.craft {
+    padding: 4rpx 14rpx;
+    color: #C9A961;
+    border: 1rpx solid rgba(201, 169, 97, 0.4);
+}
+
+.dot {
+    color: rgba(241, 237, 225, 0.3);
+}
+
+.tag {
+    color: rgba(241, 237, 225, 0.5);
+}
+
+.name {
+    display: block;
+    margin-top: 26rpx;
+    font-size: 56rpx;
+    line-height: 1.32;
+    letter-spacing: 4rpx;
+}
+
+.meta {
+    display: flex;
+    align-items: center;
+    gap: 12rpx;
+    margin-top: 18rpx;
+    font-size: 21rpx;
+    color: rgba(241, 237, 225, 0.46);
+}
+
+.sep {
+    color: rgba(241, 237, 225, 0.22);
+}
+
+.meta .gold {
+    color: rgba(201, 169, 97, 0.9);
+}
+
+.lead {
+    display: block;
+    margin: 32rpx 40rpx 0;
+    font-size: 25rpx;
+    line-height: 2;
+    color: rgba(241, 237, 225, 0.74);
+}
+
+/* ---------- 事实表 ---------- */
+.facts {
+    margin: 40rpx 40rpx 0;
+    border-top: 1rpx solid rgba(226, 216, 190, 0.12);
+}
+
+.fact {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22rpx 2rpx;
+    border-bottom: 1rpx solid rgba(226, 216, 190, 0.1);
+}
+
+.fact-k {
+    font-size: 21rpx;
+    letter-spacing: 2rpx;
+    color: rgba(241, 237, 225, 0.4);
+}
+
+.fact-v {
+    font-size: 22rpx;
+    color: rgba(241, 237, 225, 0.86);
+}
+
+/* ---------- 区块 ---------- */
+.sec {
+    margin: 46rpx 40rpx 0;
+}
+
+.sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 18rpx;
+}
+
+.sec-kicker {
+    font-size: 22rpx;
+    letter-spacing: 4rpx;
+    color: #C9A961;
+}
+
+.sec-en {
+    font-size: 17rpx;
+    letter-spacing: 3rpx;
+    color: rgba(241, 237, 225, 0.24);
+}
+
+/* 预留位 */
+.slot {
+    display: flex;
+    align-items: center;
+    gap: 18rpx;
+    padding: 32rpx 26rpx;
+    border: 1rpx dashed rgba(226, 216, 190, 0.18);
+    border-radius: 10rpx;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.slot-ico {
+    width: 56rpx;
+    height: 56rpx;
+    line-height: 56rpx;
+    text-align: center;
+    font-size: 22rpx;
+    color: #C9A961;
+    border: 1rpx solid rgba(201, 169, 97, 0.44);
+    border-radius: 50%;
+}
+
+.slot-txt {
+    flex: 1;
+    font-size: 21rpx;
+    line-height: 1.8;
+    color: rgba(241, 237, 225, 0.44);
+}
+
+/* ---------- 同类 ---------- */
+.rel-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.rel {
+    display: flex;
+    align-items: center;
+    margin-bottom: 16rpx;
+    border: 1rpx solid rgba(226, 216, 190, 0.1);
+    border-radius: 10rpx;
+    overflow: hidden;
+    background: #121A16;
+}
+
+.rel-band {
+    width: 10rpx;
+    height: 120rpx;
+}
+
+.rel-body {
+    flex: 1;
+    padding: 20rpx 22rpx;
+}
+
+.rel-name {
+    display: block;
+    font-size: 26rpx;
+    letter-spacing: 2rpx;
+}
+
+.rel-meta {
+    display: block;
+    margin-top: 8rpx;
+    font-size: 19rpx;
+    color: rgba(241, 237, 225, 0.42);
+}
+
+.rel-arrow {
+    padding-right: 24rpx;
+    font-size: 22rpx;
+    color: rgba(201, 169, 97, 0.72);
+}
+
+.foot-note {
+    display: block;
+    margin: 52rpx 40rpx 0;
+    font-size: 18rpx;
+    line-height: 1.9;
+    color: rgba(241, 237, 225, 0.26);
+}
+
+.retry {
+    display: inline-block;
+    margin-top: 20rpx;
+    padding: 12rpx 34rpx;
+    font-size: 22rpx;
+    color: #C9A961;
+    border: 1rpx solid rgba(201, 169, 97, 0.5);
+    border-radius: 30rpx;
+}
+
+.empty {
+    margin: 60rpx 40rpx;
+}

@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>云游浙东文脉 · 宁波非遗数字叙事特展</title>
+<meta name="description" content="宁波国家级非物质文化遗产数字叙事特展——十艺长卷、千年秘色、朱金流光、山海十邑，一页卷轴式沉浸叙事。" />
+<meta name="theme-color" content="#F5F1E7" />
+<style>
+:root{
+  --paper:#F5F1E7; --paper2:#EDE8DA; --ink:#142019; --ink2:#3C4A43;
+  --glaze:#3A5A4F; --gold:#AC8A4F; --gold-l:#EBDCB4; --cinnabar:#9A3A2F;
+  --dark-t:#E9E2CF; --dark-t2:#B9C2B4;
+  --song:"Noto Serif SC","Source Han Serif SC","STSong","SimSun",serif;
+  --kai:"Kaiti SC","STKaiti","KaiTi",serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:auto;}
+body{
+  font-family:var(--song); background:var(--paper); color:var(--ink);
+  line-height:1.9; overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--gold);color:#fff;}
+
+/* 纸纹噪点 */
+body::after{
+  content:"";position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+/* 墨韵粒子层 */
+#ink{position:fixed;inset:0;z-index:0;pointer-events:none;}
+#smooth-wrapper{position:relative;z-index:1;}
+
+/* 顶部进度金线 */
+.progress{position:fixed;top:0;left:0;height:2px;width:100%;z-index:80;
+  background:linear-gradient(90deg,var(--gold),var(--gold-l));transform-origin:left;transform:scaleX(0);}
+
+/* 自定义光标 */
+.cursor-dot,.cursor-ring{position:fixed;top:0;left:0;z-index:90;pointer-events:none;border-radius:50%;
+  transform:translate(-50%,-50%);mix-blend-mode:difference;}
+.cursor-dot{width:6px;height:6px;background:var(--gold-l);}
+.cursor-ring{width:34px;height:34px;border:1px solid rgba(235,220,180,.6);}
+@media(pointer:coarse){.cursor-dot,.cursor-ring{display:none;}}
+
+/* 章节公共 */
+section{position:relative;padding:18vh 7vw;}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:14px;
+  font-family:var(--kai);font-size:13px;letter-spacing:10px;color:var(--gold);
+}
+.eyebrow::before{content:"";width:44px;height:1px;background:var(--gold);}
+.giant{
+  font-size:clamp(88px,17vw,240px);line-height:1.04;font-weight:900;
+  letter-spacing:.04em;
+}
+.lead{max-width:34em;font-size:clamp(14px,1.25vw,17px);opacity:.86;}
+.light{color:var(--dark-t);}
+.light .lead{color:var(--dark-t2);}
+.seal-chip{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:clamp(64px,7vw,96px);height:clamp(64px,7vw,96px);
+  border:2px solid currentColor;border-radius:14px;
+  font-size:clamp(30px,3.4vw,46px);font-weight:900;
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.14), 0 10px 30px rgba(0,0,0,.25);
+}
+
+/* 序幕 */
+.prologue{min-height:100vh;display:flex;flex-direction:column;justify-content:center;overflow:hidden;}
+.ink-blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.35;pointer-events:none;}
+.ink-blob.b1{width:46vw;height:46vw;background:radial-gradient(circle,#9DB8AA,transparent 65%);top:-12%;right:-10%;}
+.ink-blob.b2{width:38vw;height:38vw;background:radial-gradient(circle,#D8C9A6,transparent 62%);bottom:-14%;left:-8%;}
+.prologue .mega{
+  position:absolute;right:4vw;top:50%;transform:translateY(-50%);
+  font-size:clamp(160px,30vw,460px);font-weight:900;line-height:1;
+  color:transparent;-webkit-text-stroke:1.5px rgba(20,32,25,.14);
+  user-select:none;pointer-events:none;
+}
+.prologue h1{
+  font-size:clamp(40px,6.4vw,86px);font-weight:900;letter-spacing:.06em;line-height:1.25;
+  margin:20px 0 14px;
+}
+.prologue .sub{font-family:var(--kai);font-size:clamp(15px,1.6vw,20px);letter-spacing:8px;color:var(--ink2);}
+.prologue .scrollcue{
+  position:absolute;bottom:5vh;left:7vw;display:flex;align-items:center;gap:12px;
+  font-family:var(--kai);font-size:12px;letter-spacing:6px;color:var(--glaze);
+}
+.scrollcue .line{width:1px;height:56px;background:linear-gradient(var(--gold),transparent);overflow:hidden;position:relative;}
+.scrollcue .line::after{content:"";position:absolute;left:0;top:-50%;width:100%;height:50%;
+  background:var(--gold-l);animation:drip 1.8s ease-in-out infinite;}
+@keyframes drip{to{top:110%;}}
+
+/* marquee 长卷 */
+.marquee{overflow:hidden;white-space:nowrap;margin:8px 0;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);}
+.marquee-track{display:inline-flex;gap:0;will-change:transform;}
+.marquee-track span{
+  font-size:clamp(34px,5.4vw,72px);font-weight:900;letter-spacing:.05em;
+  padding:0 .55em;opacity:.16;
+}
+.marquee.m2 .marquee-track span{font-family:var(--kai);font-weight:400;opacity:.1;}
+.marquee.m1 .marquee-track span{color:var(--ink);}
+
+/* 数字带 */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:9vh;}
+.stat{border-left:1px solid rgba(172,138,79,.5);padding-left:20px;}
+.stat b{display:block;font-size:clamp(40px,5vw,68px);line-height:1.1;font-weight:900;color:var(--ink);}
+.stat span{font-family:var(--kai);font-size:13px;letter-spacing:5px;color:var(--ink2);}
+
+/* pin 章节内部布局 */
+.chap .inner{min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:4vh;}
+.chap .giant-row{display:flex;align-items:baseline;gap:3vw;flex-wrap:wrap;}
+.chap .giant-row .giant{font-size:clamp(72px,13vw,190px);}
+.chap.light .giant{color:transparent;-webkit-text-stroke:1.2px rgba(235,220,180,.4);}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:4vh;}
+.cards.two{grid-template-columns:repeat(2,1fr);max-width:900px;}
+.card{
+  position:relative;padding:26px 24px 24px;border-radius:18px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+  border:1px solid rgba(235,220,180,.22);
+  backdrop-filter:blur(4px);
+  transition:transform .4s cubic-bezier(.16,1,.3,1),border-color .3s;
+}
+.card:hover{transform:translateY(-8px);border-color:rgba(235,220,180,.55);}
+.card .tag{
+  display:inline-block;font-family:var(--kai);font-size:11px;letter-spacing:3px;
+  color:var(--gold-l);border:1px solid rgba(235,220,180,.4);border-radius:20px;padding:3px 12px;margin-bottom:14px;
+}
+.card h3{font-size:clamp(18px,1.7vw,24px);font-weight:900;letter-spacing:2px;color:var(--dark-t);margin-bottom:10px;}
+.card p{font-size:13px;line-height:2;color:var(--dark-t2);text-indent:0;}
+.card .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;}
+.card .meta i{font-style:normal;font-size:11px;letter-spacing:1px;color:var(--dark-t2);
+  border:1px solid rgba(235,220,180,.25);padding:2px 10px;border-radius:12px;}
+.card::before{content:"";position:absolute;top:0;left:8%;right:8%;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold-l),transparent);
+  opacity:0;transform:scaleX(.2);transition:opacity .3s,transform .5s cubic-bezier(.16,1,.3,1);}
+.card:hover::before{opacity:1;transform:scaleX(1);}
+
+/* 区县网格 */
+.districts{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:5vh;}
+.d-item{
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:22px 8px;border:1px solid rgba(235,220,180,.18);border-radius:14px;
+  transition:border-color .3s,background .3s;
+}
+.d-item:hover{border-color:rgba(235,220,180,.5);background:rgba(235,220,180,.05);}
+.d-item b{
+  width:52px;height:52px;display:flex;align-items:center;justify-content:center;
+  border:1.5px solid rgba(235,220,180,.5);border-radius:10px;
+  font-size:22px;font-weight:900;color:var(--gold-l);
+}
+.d-item span{font-size:14px;letter-spacing:3px;color:var(--dark-t);}
+
+/* 游线卡 */
+.routes{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:5vh;perspective:1200px;}
+.route{
+  position:relative;padding:26px 22px;border-radius:16px;
+  background:linear-gradient(165deg,rgba(235,220,180,.09),rgba(235,220,180,.02));
+  border:1px solid rgba(235,220,180,.22);
+  transform-style:preserve-3d;transition:border-color .3s;
+}
+.route .no{font-family:Georgia,serif;font-style:italic;font-size:12px;color:var(--gold-l);letter-spacing:2px;}
+.route h3{font-size:20px;font-weight:900;letter-spacing:3px;color:var(--dark-t);margin:8px 0 12px;}
+.route ul{list-style:none;}
+.route li{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;}
+.route li i{font-style:normal;width:6px;height:6px;border-radius:50%;background:var(--gold);margin-top:11px;flex-shrink:0;}
+.route li div b{display:block;font-size:13px;color:var(--dark-t);letter-spacing:1px;}
+.route li div small{font-size:11px;color:var(--dark-t2);letter-spacing:1px;}
+.route .band{position:absolute;top:0;left:0;right:0;height:3px;border-radius:16px 16px 0 0;}
+
+/* 尾声 */
+.epilogue{min-height:90vh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;}
+.epilogue h2{font-size:clamp(46px,8.4vw,120px);font-weight:900;letter-spacing:.05em;line-height:1.2;color:var(--dark-t);}
+.cta-row{display:flex;gap:18px;flex-wrap:wrap;margin-top:6vh;}
+.cta{
+  display:inline-flex;align-items:center;gap:12px;text-decoration:none;
+  padding:15px 30px;border-radius:30px;font-size:14px;letter-spacing:4px;
+  transition:transform .35s cubic-bezier(.16,1,.3,1),background .3s,color .3s,border-color .3s;
+}
+.cta.solid{background:var(--gold-l);color:#142019;font-weight:bold;}
+.cta.solid:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(235,220,180,.18);}
+.cta.ghost{border:1px solid rgba(235,220,180,.45);color:var(--dark-t);}
+.cta.ghost:hover{border-color:var(--gold-l);transform:translateY(-4px);}
+.cta .arr{transition:transform .35s;}
+.cta:hover .arr{transform:translateX(5px);}
+.footer{margin-top:10vh;padding-bottom:6vh;font-family:var(--kai);font-size:12px;letter-spacing:3px;color:#5d685f;}
+
+@media(max-width:900px){
+  section{padding:14vh 6vw;}
+  .cards,.routes{grid-template-columns:1fr 1fr;}
+  .districts{grid-template-columns:repeat(3,1fr);}
+  .stats{grid-template-columns:repeat(2,1fr);}
+  .prologue .mega{opacity:.5;}
+}
+@media(max-width:600px){
+  .cards,.routes{grid-template-columns:1fr;}
+  .districts{grid-template-columns:repeat(2,1fr);}
+}
+@media(prefers-reduced-motion:reduce){
+  .scrollcue .line::after{animation:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+<canvas id="ink" aria-hidden="true"></canvas>
+<div class="cursor-dot" id="cdot"></div>
+<div class="cursor-ring" id="cring"></div>
+
+<div id="smooth-wrapper">
+<div id="smooth-content">
+
+  <!-- 序幕 -->
+  <section class="prologue" id="p0">
+    <div class="ink-blob b1" data-speed="0.85"></div>
+    <div class="ink-blob b2" data-speed="1.1"></div>
+    <div class="mega" aria-hidden="true">甬</div>
+    <div>
+      <span class="eyebrow">大学生创新创业训练计划项目</span>
+      <h1 class="split">云游浙东文脉</h1>
+      <p class="sub">宁波国家级非物质文化遗产 · 数字叙事特展</p>
+    </div>
+    <div class="scrollcue"><span class="line"></span>卷轴徐徐展开</div>
+  </section>
+
+  <!-- 卷壹 · 十艺长卷 -->
+  <section class="chap" id="c1">
+    <span class="eyebrow">卷壹</span>
+    <div class="giant-row"><span class="giant">十艺长卷</span></div>
+    <div style="margin-top:6vh;">
+      <div class="marquee m1"><div class="marquee-track" id="mq1">
+        <span>越窑青瓷</span><span>朱金漆木雕</span><span>泥金彩漆</span><span>金银彩绣</span><span>骨木镶嵌</span><span>宁海平调</span><span>姚剧</span><span>甬剧</span><span>徐福东渡传说</span><span>梁祝传说</span><span>越窑青瓷</span><span>朱金漆木雕</span><span>泥金彩漆</span><span>金银彩绣</span><span>骨木镶嵌</span><span>宁海平调</span><span>姚剧</span><span>甬剧</span><span>徐福东渡传说</span><span>梁祝传说</span>
+      </div></div>
+      <div class="marquee m2"><div class="marquee-track" id="mq2">
+        <span>千年窑火</span><span>朱金流光</span><span>髹饰乾坤</span><span>金丝银线</span><span>精嵌细琢</span><span>耍牙绝技</span><span>姚江声腔</span><span>甬上戏台</span><span>蓬莱烟波</span><span>化蝶双飞</span><span>千年窑火</span><span>朱金流光</span><span>髹饰乾坤</span><span>金丝银线</span><span>精嵌细琢</span><span>耍牙绝技</span><span>姚江声腔</span><span>甬上戏台</span><span>蓬莱烟波</span><span>化蝶双飞</span>
+      </div></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b class="count" data-v="10">10</b><span>核心非遗 IP</span></div>
+      <div class="stat"><b class="count" data-v="9">9</b><span>珍品图录</span></div>
+      <div class="stat"><b class="count" data-v="10">10</b><span>区县文脉</span></div>
+      <div class="stat"><b class="count" data-v="4">4</b><span>主题游线</span></div>
+    </div>
+  </section>
+
+  <!-- 卷贰 · 秘色 -->
+  <section class="chap light" id="c2">
+    <div class="inner">
+      <span class="eyebrow">卷贰 · 越窑青瓷</span>
+      <div class="giant-row">
+        <span class="seal-chip">瓷</span>
+        <span class="giant">千年秘色</span>
+      </div>
+      <p class="lead">“九秋风露越窑开，夺得千峰翠色来。”上林湖的窑火自汉烧起，至晚唐烧出了专供天家的秘色瓷——釉色青中闪绿、莹润如玉，是海上陶瓷之路最早的宁波名片。</p>
+      <div class="cards">
+        <article class="card">
+          <span class="tag">国宝印证</span>
+          <h3>秘色瓷莲花碗</h3>
+          <p>法门寺地宫出土的秘色瓷，印证越窑为皇家烧造顶级青瓷的史实，碗壁如湖面初冻。</p>
+          <div class="meta"><i>唐代</i><i>上林湖</i></div>
+        </article>
+        <article class="card">
+          <span class="tag">外销瓷</span>
+          <h3>刻花莲瓣纹碗</h3>
+          <p>北宋鼎盛期的典型器：细线刻划莲瓣，疏密有致，远销东亚与南洋诸港。</p>
+          <div class="meta"><i>北宋</i><i>刻花</i></div>
+        </article>
+        <article class="card">
+          <span class="tag">手作体验</span>
+          <h3>青瓷工坊</h3>
+          <p>拉坯、上釉、开窑——在慈溪的窑口，亲手把诗句变成指间的泥与火。</p>
+          <div class="meta"><i>慈溪</i><i>溯源线</i></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 卷叁 · 朱金 -->
+  <section class="chap light" id="c3">
+    <div class="inner">
+      <span class="eyebrow">卷叁 · 朱金漆木雕</span>
+      <div class="giant-row">
+        <span class="seal-chip">金</span>
+        <span class="giant">朱金流光</span>
+      </div>
+      <p class="lead">三分雕，七分漆。朱红为底、泥金勾勒，戏曲人物与花鸟瑞兽层层叠金——宁波匠人把一顶花轿做成了一座微型的流动剧场。</p>
+      <div class="cards two">
+        <article class="card">
+          <span class="tag">镇馆之宝</span>
+          <h3>朱金漆木雕 · 万工轿</h3>
+          <p>耗费一万工时：三百多个可拆卸构件，花轿巡游时龙凤欲飞，被誉为“世界上最豪华的花轿”。</p>
+          <div class="meta"><i>清末民初</i><i>浙博藏</i></div>
+        </article>
+        <article class="card">
+          <span class="tag">民俗重器</span>
+          <h3>朱金漆木雕 · 船鼓</h3>
+          <p>庙会巡游的仪仗重器，鼓身遍体朱金，龙凤与戏曲场景交相辉映。</p>
+          <div class="meta"><i>民国</i><i>巡游</i></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 卷肆 · 山海 -->
+  <section class="chap light" id="c4">
+    <div class="inner">
+      <span class="eyebrow">卷肆 · 文脉分布</span>
+      <div class="giant-row">
+        <span class="seal-chip">海</span>
+        <span class="giant">山海十邑</span>
+      </div>
+      <p class="lead">三江汇流，四明叠嶂，东海浩荡。十座城邑各自守着一段文脉：姚江的戏文、慈溪的窑火、宁海的耍牙、象山的渔歌。</p>
+      <div class="districts">
+        <div class="d-item"><b>甬</b><span>海曙</span></div>
+        <div class="d-item"><b>江</b><span>江北</span></div>
+        <div class="d-item"><b>鄞</b><span>鄞州</span></div>
+        <div class="d-item"><b>镇</b><span>镇海</span></div>
+        <div class="d-item"><b>仑</b><span>北仑</span></div>
+        <div class="d-item"><b>奉</b><span>奉化</span></div>
+        <div class="d-item"><b>慈</b><span>慈溪</span></div>
+        <div class="d-item"><b>姚</b><span>余姚</span></div>
+        <div class="d-item"><b>宁</b><span>宁海</span></div>
+        <div class="d-item"><b>象</b><span>象山</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 卷伍 · 云游 -->
+  <section class="chap light" id="c5">
+    <div class="inner">
+      <span class="eyebrow">卷伍 · 主题游线</span>
+      <div class="giant-row">
+        <span class="seal-chip">游</span>
+        <span class="giant">四路云游</span>
+      </div>
+      <p class="lead">把散落在浙东大地的非遗坐标串成一段可以行走的旅程——挑一条线，出发。</p>
+      <div class="routes">
+        <article class="route">
+          <div class="band" style="background:linear-gradient(90deg,#6F9B8C,#2E4A40)"></div>
+          <div class="no">Route 01</div><h3>青瓷溯源线</h3>
+          <ul>
+            <li><i></i><div><b>上林湖越窑遗址</b><small>慈溪 · 唐宋窑场</small></div></li>
+            <li><i></i><div><b>越窑博物馆</b><small>秘色瓷专题</small></div></li>
+            <li><i></i><div><b>青瓷工坊</b><small>手作体验</small></div></li>
+          </ul>
+        </article>
+        <article class="route">
+          <div class="band" style="background:linear-gradient(90deg,#A1432C,#6D2417)"></div>
+          <div class="no">Route 02</div><h3>匠作体验线</h3>
+          <ul>
+            <li><i></i><div><b>朱金漆木雕工坊</b><small>海曙 · 观摩</small></div></li>
+            <li><i></i><div><b>泥金彩漆体验馆</b><small>鄞州 · 髹饰</small></div></li>
+            <li><i></i><div><b>金银彩绣传习所</b><small>鄞州 · 盘金</small></div></li>
+          </ul>
+        </article>
+        <article class="route">
+          <div class="band" style="background:linear-gradient(90deg,#6A7A66,#3A4639)"></div>
+          <div class="no">Route 03</div><h3>古城文脉线</h3>
+          <ul>
+            <li><i></i><div><b>天一阁博物院</b><small>古籍修复</small></div></li>
+            <li><i></i><div><b>城隍庙 · 鼓楼沿</b><small>市井小吃</small></div></li>
+            <li><i></i><div><b>慈城古县城</b><small>骨木镶嵌</small></div></li>
+          </ul>
+        </article>
+        <article class="route">
+          <div class="band" style="background:linear-gradient(90deg,#5A8093,#2E4A59)"></div>
+          <div class="no">Route 04</div><h3>滨海传说线</h3>
+          <ul>
+            <li><i></i><div><b>徐福东渡传说地</b><small>象山 · 蓬莱山</small></div></li>
+            <li><i></i><div><b>石浦渔港古城</b><small>渔俗体验</small></div></li>
+            <li><i></i><div><b>布袋和尚故里</b><small>奉化 · 雪窦山</small></div></li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 尾声 -->
+  <section class="epilogue light" id="end">
+    <span class="eyebrow">尾声</span>
+    <h2 class="split">长卷未合<br />山河正展开</h2>
+    <p class="lead" style="margin-top:24px;">完整站点含珍品图录、可交互非遗地图与四条游线的完整行程。</p>
+    <div class="cta-row">
+      <a class="cta solid" href="https://ningbo-feiyi.app.workbuddy.host/">
+        进入完整站点 <span class="arr">≫</span>
+      </a>
+      <a class="cta ghost" href="#p0">
+        回到卷首 <span class="arr">↑</span>
+      </a>
+    </div>
+    <p class="footer">宁波国家级非物质文化遗产 · 云游浙东文脉 · 大学生创新创业训练计划项目 · 2026</p>
+  </section>
+
+</div>
+</div>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/SplitText.min.js"></script>
+<script src="vendor/ScrollSmoother.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText);
+
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var isFinePointer = window.matchMedia('(pointer: fine)').matches;
+
+  /* 平滑滚动 */
+  var smoother = ScrollSmoother.create({
+    smooth: reduced ? 0 : 1.15,
+    effects: true,
+    normalizeScroll: true
+  });
+
+  /* 顶部进度线 */
+  gsap.to('#progress', {
+    scaleX: 1, ease: 'none',
+    scrollTrigger: { trigger: '#smooth-content', start: 'top top', end: 'bottom bottom', scrub: 0.3 }
+  });
+
+  /* 自定义光标（仅精确指针） */
+  if (isFinePointer && !reduced) {
+    var dX = gsap.quickTo('#cdot', 'x', { duration: 0.08, ease: 'power2' });
+    var dY = gsap.quickTo('#cdot', 'y', { duration: 0.08, ease: 'power2' });
+    var rX = gsap.quickTo('#cring', 'x', { duration: 0.35, ease: 'power3' });
+    var rY = gsap.quickTo('#cring', 'y', { duration: 0.35, ease: 'power3' });
+    window.addEventListener('pointermove', function (e) {
+      dX(e.clientX); dY(e.clientY); rX(e.clientX); rY(e.clientY);
+    });
+  } else {
+    document.getElementById('cdot').style.display = 'none';
+    document.getElementById('cring').style.display = 'none';
+  }
+
+  /* 序幕标题逐字 */
+  var proSplit = new SplitText('.prologue h1', { type: 'chars' });
+  if (!reduced) {
+    gsap.from(proSplit.chars, {
+      yPercent: 130, opacity: 0, rotationX: -55,
+      stagger: 0.055, duration: 1.05, ease: 'power4.out', delay: 0.25
+    });
+    gsap.from('.prologue .mega', {
+      opacity: 0, scale: 1.14, duration: 1.6, ease: 'power3.out', delay: 0.15
+    });
+    gsap.from('.prologue .sub', { opacity: 0, y: 16, duration: 0.9, ease: 'power3.out', delay: 0.9 });
+  }
+
+  /* 双排 marquee 反向循环 */
+  if (!reduced) {
+    gsap.to('#mq1', { xPercent: -50, ease: 'none', duration: 36, repeat: -1 });
+    gsap.fromTo('#mq2', { xPercent: -50 }, { xPercent: 0, ease: 'none', duration: 44, repeat: -1 });
+  }
+
+  /* 数字滚动（进入视口触发一次） */
+  document.querySelectorAll('.count').forEach(function (el) {
+    var target = Number(el.dataset.v) || 0;
+    ScrollTrigger.create({
+      trigger: el, start: 'top 88%', once: true,
+      onEnter: function () {
+        if (reduced) { el.textContent = String(target); return; }
+        var obj = { v: 0 };
+        gsap.to(obj, {
+          v: target, duration: 1.5, ease: 'power2.out',
+          onUpdate: function () { el.textContent = String(Math.round(obj.v)); }
+        });
+      }
+    });
+  });
+
+  /* 背景：单一更新源，按章节链式混色（避免多个 scrub tween 互相覆盖） */
+  var bgChain = [
+    ['#c1', '#F5F1E7', '#F5F1E7'],
+    ['#c2', '#F5F1E7', '#16261F'],
+    ['#c3', '#16261F', '#2E0F08'],
+    ['#c4', '#2E0F08', '#0E1B22'],
+    ['#c5', '#0E1B22', '#0C1210'],
+    ['#end', '#0C1210', '#0A0F0D']
+  ];
+  bgChain.forEach(function (c) {
+    ScrollTrigger.create({
+      trigger: c[0], start: 'top 75%', end: 'top 20%',
+      onUpdate: function (s) {
+        gsap.set('body', { backgroundColor: gsap.utils.interpolate(c[1], c[2], s.progress) });
+      }
+    });
+  });
+
+  /* 卷贰/卷叁：pin + 巨字逐字 + 卡片升起 */
+  [['#c2', '千年秘色'], ['#c3', '朱金流光']].forEach(function (conf) {
+    var sec = document.querySelector(conf[0]);
+    var giant = sec.querySelector('.giant');
+    var chars;
+    var tl = gsap.timeline({
+      scrollTrigger: { trigger: sec, start: 'top top', end: '+=140%', scrub: 0.8, pin: true }
+    });
+    if (!reduced) {
+      chars = new SplitText(giant, { type: 'chars' });
+      tl.from(chars.chars, { yPercent: 60, opacity: 0, stagger: 0.08, duration: 0.5, ease: 'power3.out' });
+    }
+    tl.from(sec.querySelectorAll('.card'), {
+      y: 90, opacity: 0, stagger: 0.14, duration: 0.6, ease: 'power3.out'
+    }, reduced ? 0 : '>-0.2');
+    tl.to({}, { duration: 0.4 });
+  });
+
+  /* 卷肆：区县网格 scrub 浮现 */
+  gsap.from('#c4 .d-item', {
+    opacity: 0, y: 44, scale: 0.94,
+    stagger: { each: 0.07, grid: 'auto', from: 'start' },
+    ease: 'power3.out', duration: 0.7,
+    scrollTrigger: { trigger: '#c4 .districts', start: 'top 82%', end: 'top 30%', scrub: 0.6 }
+  });
+
+  /* 卷伍：游线卡批量入场 + 3D 倾斜 */
+  if (!reduced) {
+    gsap.from('#c5 .route', {
+      opacity: 0, y: 70, rotationX: -14,
+      stagger: 0.12, duration: 0.9, ease: 'power3.out',
+      scrollTrigger: { trigger: '#c5 .routes', start: 'top 82%', once: true }
+    });
+    if (isFinePointer) {
+      document.querySelectorAll('.route').forEach(function (card) {
+        var qx = gsap.quickTo(card, 'rotationY', { duration: 0.5, ease: 'power3' });
+        var qy = gsap.quickTo(card, 'rotationX', { duration: 0.5, ease: 'power3' });
+        card.addEventListener('pointermove', function (e) {
+          var r = card.getBoundingClientRect();
+          var px = (e.clientX - r.left) / r.width - 0.5;
+          var py = (e.clientY - r.top) / r.height - 0.5;
+          qx(px * 9); qy(-py * 9);
+        });
+        card.addEventListener('pointerleave', function () { qx(0); qy(0); });
+      });
+    }
+  }
+
+  /* 墨韵粒子：浅底飘墨、深底浮金尘 */
+  var inkCanvas = document.getElementById('ink');
+  var ictx = inkCanvas.getContext('2d');
+  var inkParts = [];
+  var goldMode = false;
+  function sizeInk() { inkCanvas.width = window.innerWidth; inkCanvas.height = window.innerHeight; }
+  sizeInk();
+  window.addEventListener('resize', sizeInk);
+  for (var pi = 0; pi < 90; pi++) {
+    inkParts.push({
+      x: Math.random(), y: Math.random(),
+      r: 0.8 + Math.random() * 2.6,
+      vx: (Math.random() - 0.5) * 0.00016,
+      vy: -(0.00005 + Math.random() * 0.00018),
+      a: 0.07 + Math.random() * 0.2,
+      ph: Math.random() * Math.PI * 2
+    });
+  }
+  var lastT = 0;
+  function inkLoop(t) {
+    var dt = lastT ? Math.min(t - lastT, 50) : 16;
+    lastT = t;
+    var W = inkCanvas.width, H = inkCanvas.height;
+    ictx.clearRect(0, 0, W, H);
+    var base = goldMode ? '235,220,180' : '20,32,25';
+    for (var k = 0; k < inkParts.length; k++) {
+      var p = inkParts[k];
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.y < -0.02) p.y = 1.02;
+      if (p.x < -0.02) p.x = 1.02; else if (p.x > 1.02) p.x = -0.02;
+      var tw = 0.5 + 0.5 * Math.sin(t * 0.0011 + p.ph);
+      ictx.beginPath();
+      ictx.fillStyle = 'rgba(' + base + ',' + (p.a * tw).toFixed(3) + ')';
+      ictx.arc(p.x * W, p.y * H, p.r, 0, 6.293);
+      ictx.fill();
+    }
+    if (!reduced) requestAnimationFrame(inkLoop);
+  }
+  if (reduced) { inkLoop(0); } else { requestAnimationFrame(inkLoop); }
+  ScrollTrigger.create({
+    trigger: '#c2', start: 'top 55%', end: 'bottom 40%',
+    onEnter: function () { goldMode = true; },
+    onLeaveBack: function () { goldMode = false; },
+    onLeave: function () { goldMode = true; },
+    onEnterBack: function () { goldMode = false; }
+  });
+
+  /* 尾声大字逐字 */
+  var endSplit = new SplitText('.epilogue h2', { type: 'lines' });
+  gsap.from(endSplit.lines, {
+    opacity: 0, y: 60, stagger: 0.16, duration: 1, ease: 'power4.out',
+    scrollTrigger: { trigger: '.epilogue', start: 'top 70%', once: true }
+  });
+
+  ScrollTrigger.refresh();
+})();
+</script>
+</body>
+</html>

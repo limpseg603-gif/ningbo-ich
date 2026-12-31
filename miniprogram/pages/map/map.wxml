@@ -1,0 +1,37 @@
+<view class="page">
+    <view class="hero">
+        <text class="eyebrow">MAP · 图</text>
+        <text class="title serif">非遗地图</text>
+        <text class="lead">十区县，一方水土一方艺。点选印章查看当地非遗与体验点位。</text>
+    </view>
+
+    <view class="empty" wx:if="{{loading}}">
+        <text>正在读取云端内容…</text>
+    </view>
+    <view class="empty" wx:elif="{{errorMsg}}">
+        <text>{{errorMsg}}</text>
+        <text class="retry" bindtap="onRetry">重新加载</text>
+    </view>
+
+    <view class="body" wx:else>
+        <view class="grid">
+            <view class="district {{active === item.district_key ? 'on' : ''}}" wx:for="{{list}}" wx:key="district_key" data-key="{{item.district_key}}" bindtap="onPick">
+                <text class="seal serif">{{item.seal}}</text>
+                <text class="d-name">{{item.name}}</text>
+            </view>
+        </view>
+
+        <view class="panel" wx:if="{{detail}}">
+            <view class="panel-head">
+                <text class="p-seal serif">{{detail.seal}}</text>
+                <text class="p-name serif">{{detail.name}}</text>
+            </view>
+            <text class="p-desc">{{detail.description}}</text>
+            <text class="p-kicker">非遗与体验点位</text>
+            <view class="p-item" wx:for="{{detail.items}}" wx:for-item="it" wx:key="*this">
+                <text class="dot">·</text>
+                <text class="p-text">{{it}}</text>
+            </view>
+        </view>
+    </view>
+</view>

@@ -1,0 +1,159 @@
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 0 40rpx 110rpx;
+    background: #0B120F;
+}
+
+.hero {
+    margin: 0 -40rpx 10rpx;
+    padding: 96rpx 40rpx 48rpx;
+    background: radial-gradient(circle at 24% 24%, rgba(95, 141, 127, 0.22), transparent 60%);
+}
+
+.eyebrow {
+    color: rgba(201, 169, 97, 0.66);
+    font-size: 19rpx;
+    letter-spacing: 5rpx;
+}
+
+.title {
+    display: block;
+    margin-top: 22rpx;
+    font-size: 60rpx;
+    letter-spacing: 6rpx;
+    line-height: 1.3;
+}
+
+.lead {
+    display: block;
+    margin-top: 18rpx;
+    font-size: 22rpx;
+    line-height: 1.9;
+    color: rgba(241, 237, 225, 0.5);
+}
+
+.retry {
+    display: inline-block;
+    margin-top: 20rpx;
+    padding: 12rpx 34rpx;
+    font-size: 22rpx;
+    color: #C9A961;
+    border: 1rpx solid rgba(201, 169, 97, 0.5);
+    border-radius: 30rpx;
+}
+
+/* 区县印章墙 */
+.grid {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 18rpx;
+    border-top: 1rpx solid rgba(226, 216, 190, 0.12);
+}
+
+.district {
+    box-sizing: border-box;
+    width: 25%;
+    padding: 26rpx 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-bottom: 1rpx solid rgba(226, 216, 190, 0.1);
+}
+
+.seal {
+    width: 76rpx;
+    height: 76rpx;
+    line-height: 72rpx;
+    text-align: center;
+    font-size: 34rpx;
+    color: rgba(241, 237, 225, 0.62);
+    border: 1rpx solid rgba(226, 216, 190, 0.22);
+    border-radius: 8rpx;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.d-name {
+    margin-top: 14rpx;
+    font-size: 20rpx;
+    color: rgba(241, 237, 225, 0.52);
+}
+
+.district.on .seal {
+    color: #10160F;
+    background: #C9A961;
+    border-color: #C9A961;
+}
+
+.district.on .d-name {
+    color: #C9A961;
+    font-weight: 600;
+}
+
+/* 详情面板 */
+.panel {
+    margin-top: 34rpx;
+    padding: 30rpx 28rpx 34rpx;
+    border: 1rpx solid rgba(226, 216, 190, 0.1);
+    border-radius: 12rpx;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 60%), #121A16;
+}
+
+.panel-head {
+    display: flex;
+    align-items: center;
+}
+
+.p-seal {
+    width: 76rpx;
+    height: 76rpx;
+    line-height: 72rpx;
+    text-align: center;
+    font-size: 34rpx;
+    color: #10160F;
+    background: #C9A961;
+    border-radius: 8rpx;
+}
+
+.p-name {
+    margin-left: 20rpx;
+    font-size: 36rpx;
+    letter-spacing: 3rpx;
+}
+
+.p-desc {
+    display: block;
+    margin-top: 24rpx;
+    font-size: 23rpx;
+    line-height: 1.95;
+    color: rgba(241, 237, 225, 0.66);
+}
+
+.p-kicker {
+    display: block;
+    margin-top: 30rpx;
+    padding-top: 22rpx;
+    border-top: 1rpx solid rgba(226, 216, 190, 0.12);
+    font-size: 20rpx;
+    letter-spacing: 4rpx;
+    color: #C9A961;
+}
+
+.p-item {
+    display: flex;
+    margin-top: 16rpx;
+}
+
+.dot {
+    color: rgba(201, 169, 97, 0.7);
+    font-size: 26rpx;
+    line-height: 1.6;
+}
+
+.p-text {
+    flex: 1;
+    margin-left: 12rpx;
+    font-size: 23rpx;
+    line-height: 1.7;
+    color: rgba(241, 237, 225, 0.78);
+}

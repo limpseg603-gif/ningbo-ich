@@ -1,0 +1,43 @@
+<view class="page">
+    <view class="hero">
+        <text class="eyebrow">ROUTES · 游</text>
+        <text class="title serif">路线推荐</text>
+        <text class="lead">四条主题游线，把散落十邑的非遗串成一日行程。</text>
+    </view>
+
+    <view class="routes">
+        <view class="route" wx:for="{{routes}}" wx:key="no" data-index="{{index}}" bindtap="onToggle">
+            <view class="band" style="background: {{item.band}}"></view>
+            <view class="r-body">
+                <text class="r-no">{{item.no}}</text>
+                <text class="r-title serif">{{item.title}}</text>
+                <text class="r-desc">{{item.desc}}</text>
+                <view class="stops" wx:if="{{openIndex === index}}">
+                    <view class="stop" wx:for="{{item.stops}}" wx:for-item="stop" wx:key="name">
+                        <text class="s-dot"></text>
+                        <view class="s-text">
+                            <text class="s-name">{{stop.name}}</text>
+                            <text class="s-sub">{{stop.sub}}</text>
+                        </view>
+                    </view>
+                </view>
+                <text class="r-tip" wx:else>轻点查看停靠点</text>
+            </view>
+        </view>
+    </view>
+
+    <view class="section">
+        <view class="section-head">
+            <text class="kicker">古城文脉线 · 一日行程</text>
+            <view class="rule"></view>
+        </view>
+        <view class="tl">
+            <view class="tl-item" wx:for="{{timeline}}" wx:key="time">
+                <view class="tl-node"></view>
+                <text class="tl-time">{{item.time}}</text>
+                <text class="tl-title serif">{{item.title}}</text>
+                <text class="tl-desc">{{item.desc}}</text>
+            </view>
+        </view>
+    </view>
+</view>

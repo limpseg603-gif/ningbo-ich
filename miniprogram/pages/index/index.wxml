@@ -1,0 +1,150 @@
+<view class="page">
+    <!-- 首屏：满幅深色 + 器物留白，UI 让位 -->
+    <view class="hero">
+        <view class="hero-glow"></view>
+        <view class="hero-ring"></view>
+        <view class="hero-mark">
+            <text class="eyebrow">NINGBO · ZHE DONG</text>
+            <text class="hero-seal serif">甬</text>
+        </view>
+        <text class="title serif">云游浙东</text>
+        <text class="title gold serif">文脉千年</text>
+        <text class="lead">从越窑秘色到朱金漆木雕，十项国家级非遗在数字长卷中依次展开。</text>
+        <view class="hero-cta">
+            <navigator class="btn gold" url="/pages/treasure/treasure" open-type="switchTab">进入长卷</navigator>
+            <navigator class="btn ghost" url="/pages/map/map" open-type="switchTab">非遗地图</navigator>
+        </view>
+        <text class="scroll-hint">下滑 · 展开名录</text>
+    </view>
+
+    <!-- 名录总览 -->
+    <view class="sec">
+        <view class="sec-head">
+            <view>
+                <text class="sec-kicker">名录总览</text>
+                <text class="sec-title serif">三级名录</text>
+            </view>
+            <text class="sec-en">CATALOGUE</text>
+        </view>
+        <view class="metrics">
+            <view class="metric" wx:for="{{metrics}}" wx:key="label">
+                <text class="metric-en">{{item.en}}</text>
+                <text class="metric-num serif">{{item.num}}</text>
+                <text class="metric-label">{{item.label}}</text>
+            </view>
+        </view>
+        <text class="source">数据来源：宁波市人民政府《2025 年宁波市国民经济和社会发展统计公报》</text>
+    </view>
+
+    <!-- 分层导览 -->
+    <view class="sec">
+        <view class="sec-head">
+            <view>
+                <text class="sec-kicker">分层导览</text>
+                <text class="sec-title serif">三卷展开</text>
+            </view>
+            <text class="sec-en">ENTRIES</text>
+        </view>
+        <view class="entries">
+            <navigator class="entry" wx:for="{{entries}}" wx:key="no" url="{{item.url}}" open-type="switchTab">
+                <text class="entry-no serif">{{item.no}}</text>
+                <view class="entry-body">
+                    <text class="entry-title serif">{{item.title}}</text>
+                    <text class="entry-sub">{{item.sub}}</text>
+                </view>
+                <text class="entry-arrow">→</text>
+            </navigator>
+        </view>
+    </view>
+
+    <!-- 五大技艺 -->
+    <view class="sec">
+        <view class="sec-head">
+            <view>
+                <text class="sec-kicker">技艺门类</text>
+                <text class="sec-title serif">五工</text>
+            </view>
+            <text class="sec-en">CRAFTS</text>
+        </view>
+        <view class="craft-grid">
+            <view class="craft" wx:for="{{crafts}}" wx:key="key">
+                <text class="craft-mark serif">{{item.mark}}</text>
+                <text class="craft-name">{{item.name}}</text>
+            </view>
+        </view>
+    </view>
+
+    <!-- 精选珍品 -->
+    <view class="sec">
+        <view class="sec-head">
+            <view>
+                <text class="sec-kicker">珍品选览</text>
+                <text class="sec-title serif">器以载道</text>
+            </view>
+            <text class="sec-en">TREASURES</text>
+        </view>
+
+        <view class="empty" wx:if="{{loading}}">正在读取云端内容…</view>
+        <view class="empty" wx:elif="{{errorMsg}}">
+            <text>{{errorMsg}}</text>
+            <text class="retry" bindtap="onRetry">重新加载</text>
+        </view>
+        <view class="featured" wx:else>
+            <navigator
+                class="feature"
+                wx:for="{{featured}}"
+                wx:key="id"
+                url="/pages/detail/detail?i={{index + 1}}"
+            >
+                <view class="feature-visual" style="background: {{item.grad}}">
+                    <text class="feature-motif serif">{{item.mark}}</text>
+                    <text class="ph">线描示意 · 实拍待替换</text>
+                </view>
+                <view class="feature-body">
+                    <text class="feature-no">{{index + 1 < 10 ? '0' : ''}}{{index + 1}}</text>
+                    <text class="feature-name serif">{{item.name}}</text>
+                    <text class="feature-meta">{{item.era}} · {{item.place}} · {{item.note}}</text>
+                </view>
+            </navigator>
+            <navigator class="more" url="/pages/treasure/treasure" open-type="switchTab">查看全部九件 →</navigator>
+        </view>
+    </view>
+
+    <!-- 资讯 -->
+    <view class="sec">
+        <view class="sec-head">
+            <view>
+                <text class="sec-kicker">资讯与创作</text>
+                <text class="sec-title serif">馆事 · 新作</text>
+            </view>
+            <text class="sec-en">NEWS</text>
+        </view>
+        <view class="news">
+            <view class="news-item" wx:for="{{news}}" wx:key="id">
+                <view class="news-meta">
+                    <text class="news-date">{{item.date}}</text>
+                    <text class="news-cat">{{item.category}}</text>
+                </view>
+                <text class="news-title serif">{{item.title}}</text>
+                <text class="news-sum">{{item.summary}}</text>
+            </view>
+        </view>
+        <text class="demo-note">演示样例 · 内容以实际发布为准</text>
+    </view>
+
+    <!-- 页脚 -->
+    <view class="foot">
+        <view class="hair"></view>
+        <view class="foot-row">
+            <text class="foot-brand serif">宁波国家级非遗</text>
+            <text class="foot-link">博物馆官网 · 待接入</text>
+        </view>
+        <text class="foot-note">WebGIS + AI 数字展示平台 · 大学生创新创业训练计划项目</text>
+    </view>
+
+    <!-- 悬浮 AI 助手（占位入口，接大模型后开聊） -->
+    <view class="ai" bindtap="onAi">
+        <view class="ai-dot"></view>
+        <text class="ai-txt">问小青</text>
+    </view>
+</view>
